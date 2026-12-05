@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Registrasi Face ID GBI Tebing Tinggi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: #0F172A; color: #F8FAFC; overflow: hidden; }
+    
+    .stage-wrap { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; display: flex; justify-content: center; align-items: center; overflow: hidden; background: #000; }
+    
+    /* Pengaturan Kamera Anti-Zoom yang Terbukti Berhasil */
+    video#videoCam, canvas#cvOverlay { 
+      position: absolute; top: 0; left: 0; 
+      width: 100%; height: 100%; 
+      object-fit: contain; 
+    }
+    canvas#cvOverlay { z-index: 5; pointer-events: none; }
+    .mirror { transform: scaleX(-1); }
+
+    .top-panel { position: absolute; top: 20px; left: 20px; right: 20px; z-index: 10; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(51, 65, 85, 0.5); border-radius: 16px; padding: 16px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+    .status-text { color: #FACC15; font-size: 13px; font-weight: 700; margin-top: 8px; }
+
+    .bottom-panel { position: absolute; bottom: 40px; left: 20px; right: 20px; z-index: 10; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+    .instruction-text { background: rgba(0, 0, 0, 0.85); color: #FDE68A; font-size: 22px; font-weight: 800; padding: 12px 20px; border-radius: 16px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .live-hint { color: #FACC15; font-size: 15px; font-weight: 700; background: rgba(0, 0, 0, 0.8); padding: 8px 16px; border-radius: 20px; display: inline-block; margin: 0 auto; }
+    
+    #btnMulai { background: #059669; color: white; border: 2px solid #34D399; padding: 16px; font-size: 18px; font-weight: 800; border-radius: 14px; width: 100%; cursor: pointer; display: none; box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4); }
+    .btn-tukar { position: absolute; top: 120px; right: 20px; background: rgba(30, 41, 59, 0.95); border: 2px solid #3B82F6; color: white; padding: 10px 15px; border-radius: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 12px; cursor: pointer; z-index: 90; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+    .result-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0B1120; z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 30px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="stage-wrap">
+    <video id="videoCam" autoplay muted playsinline class="mirror"></video>
+    <canvas id="cvOverlay"></canvas>
+  </div>
+
+  <button class="btn-tukar" id="btnTukar" onclick="tukarKamera()">🔄 TUKAR KAMERA</button>
+
+  <div class="top-panel" id="panelAtas">
+    <strong style="color: #38BDF8; font-size: 16px;">REGISTRASI FACE ID</strong>
+    <div style="color: white; font-size: 14px; margin-top: 4px;" id="lblIdentitas">Memuat data...</div>
+    <div class="status-text" id="statusAi">⏳ Mengunduh AI...</div>
+  </div>
+
+  <div class="bottom-panel" id="panelBawah">
+    <button id="btnMulai" onclick="mulaiPerekaman()">🎥 Mulai Pemindaian</button>
+    <div id="areaInstruksi" style="display: none; flex-direction: column; gap: 8px;">
+      <div class="instruction-text" id="teksInstruksi">Posisikan Wajah</div>
+      <div class="live-hint" id="teksLiveHint">Mencari wajah...</div>
+    </div>
+  </div>
+
+  <div class="result-screen" id="layarHasil">
+    <div style="font-size: 60px; margin-bottom: 20px;" id="ikonHasil">⏳</div>
+    <h2 style="color: white; margin: 0 0 10px;" id="judulHasil">Menyimpan Data...</h2>
+    <p style="color: #94A3B8; font-size: 14px;" id="pesanHasil">Sedang mengenkripsi dan mengirim data ke server...</p>
+  </div>
+
+  <script>
+    var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+    var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
+    var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWn72Yym-NRx2B0uduS684tK1e9Yz4oiNUPYPz5PZqcGWYRhrrDlnuvpGnQmsJvWu-/exec';
+    
+    var ktjJemaat = "", namaJemaat = "Jemaat";
+    var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
+    var dataVektorSementara = [], waktuTahanPosisi = 0, arahTolehPertama = 0;
+    var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false; 
+
+    window.onload = async function() {
+      var urlParams = new URLSearchParams(window.location.search);
+      ktjJemaat = urlParams.get('ktj') || "";
+      namaJemaat = urlParams.get('nama') || "Jemaat";
+
+      if (!ktjJemaat) {
+        document.getElementById('lblIdentitas').innerHTML = '<span style="color:#F87171;">Akses Ilegal! Buka via Portal.</span>';
+        document.getElementById('statusAi').style.display = 'none';
+        document.getElementById('btnTukar').style.display = 'none';
+        return;
+      }
+      document.getElementById('lblIdentitas').innerHTML = '<strong>' + namaJemaat + '</strong> (' + ktjJemaat + ')';
+      ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      await nyalakanKameraBebasZoom();
+      await muatModelAi();
+    };
+
+    async function nyalakanKameraBebasZoom() {
+      var video = document.getElementById('videoCam');
+      if (streamKamera) streamKamera.getTracks().forEach(t => t.stop());
+      try {
+        streamKamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arahKamera, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        video.srcObject = streamKamera;
+        if (arahKamera === 'user') video.classList.add('mirror');
+        else video.classList.remove('mirror');
+      } catch (e) {}
+    }
+
+    function tukarKamera() { arahKamera = (arahKamera === 'user') ? 'environment' : 'user'; nyalakanKameraBebasZoom(); }
+
+    async function muatModelAi() {
+      try {
+        await Promise.all([ faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL), faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL), faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL) ]);
+        aiSiap = true;
+        document.getElementById('statusAi').innerText = '✅ Kamera Siap! Silakan mulai.';
+        document.getElementById('statusAi').style.color = '#34D399';
+        document.getElementById('btnMulai').style.display = 'block';
+        requestAnimationFrame(loopUtamaMobile);
+      } catch (err) {}
+    }
+
+    function mulaiPerekaman() {
+      if (ctxAudio.state === 'suspended') ctxAudio.resume();
+      document.getElementById('btnMulai').style.display = 'none';
+      document.getElementById('btnTukar').style.display = 'none';
+      document.getElementById('areaInstruksi').style.display = 'flex';
+      modeRegistrasiAktif = true; stepFaceId = 0; dataVektorSementara = [];
+      waktuTahanPosisi = performance.now();
+    }
+
+    function bunyiBip(freq) {
+      try {
+        var osc = ctxAudio.createOscillator(), gain = ctxAudio.createGain();
+        osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
+        gain.gain.setValueAtTime(0.1, ctxAudio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + 0.1);
+        osc.connect(gain); gain.connect(ctxAudio.destination);
+        osc.start(); osc.stop(ctxAudio.currentTime + 0.1);
+      } catch (e) {}
+    }
+
+    function enkripsiString(teks) {
+      var out = [];
+      for (var i = 0; i < teks.length; i++) out.push(String.fromCharCode(teks.charCodeAt(i) ^ KUNCI_RAHASIA.charCodeAt(i % KUNCI_RAHASIA.length)));
+      return btoa(encodeURIComponent(out.join('')));
+    }
+
+    async function prosesSelesaiDanKirim() {
+      modeRegistrasiAktif = false;
+      document.getElementById('cvOverlay').getContext('2d').clearRect(0,0,9999,9999);
+      document.getElementById('panelAtas').style.display = 'none';
+      document.getElementById('panelBawah').style.display = 'none';
+      document.getElementById('layarHasil').style.display = 'flex';
+
+      try {
+        var vektorString = enkripsiString(JSON.stringify(dataVektorSementara.map(d => Array.from(d))));
+        var req = await fetch(APP_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ ktj: ktjJemaat, vektor: vektorString }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }});
+        var res = await req.json();
+        if (res.status === 'sukses') {
+          document.getElementById('ikonHasil').innerText = '✅';
+          document.getElementById('judulHasil').innerText = 'Pendaftaran Selesai!';
+          document.getElementById('judulHasil').style.color = '#34D399';
+        } else throw new Error();
+      } catch (e) {
+        document.getElementById('ikonHasil').innerText = '❌';
+        document.getElementById('judulHasil').innerText = 'Gagal Mengirim';
+        document.getElementById('judulHasil').style.color = '#F87171';
+      }
+    }
+
+    async function loopUtamaMobile() {
+      if (!aiSiap) return;
+      if (isProcessingAI) { requestAnimationFrame(loopUtamaMobile); return; }
+      isProcessingAI = true;
+
+      var video = document.getElementById('videoCam');
+      var cv = document.getElementById('cvOverlay');
+      var now = performance.now();
+
+      if (video.readyState >= 2 && video.videoWidth > 0) {
+        var dims = { width: video.videoWidth, height: video.videoHeight };
+        faceapi.matchDimensions(cv, dims);
+        var ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        try {
+          var deteksi = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 })).withFaceLandmarks(true).withFaceDescriptors();
+          var resized = faceapi.resizeResults(deteksi, dims);
+
+          if (modeRegistrasiAktif) {
+            var cx = cv.width / 2;
+            var cy = cv.height / 2 - (cv.height * 0.05); 
+            var R = Math.min(cv.width, cv.height) * 0.35; 
+            var durasiTahan = Math.max(0, now - waktuTahanPosisi);
+            var persenTahan = Math.min(1, durasiTahan / 1200); 
+
+            ctx.lineCap = 'round';
+            var rKuning = R + 25;
+            var rHijau = R;
+
+            // ==============================================================
+            // SOLUSI ANTI-CRASH: Pakai garis solid hitam sebagai pengganti Shadow
+            // Dijamin 100% sangat ringan untuk HP mana pun dan sangat menyala
+            // ==============================================================
+            ctx.lineWidth = 16;
+            ctx.strokeStyle = 'rgba(0,0,0,0.8)'; // Outline Hitam luar
+            ctx.beginPath(); ctx.arc(cx, cy, rKuning, 0, Math.PI * 2); ctx.stroke();
+            
+            ctx.lineWidth = 20;
+            ctx.strokeStyle = 'rgba(0,0,0,0.8)'; // Outline Hitam dalam
+            ctx.beginPath(); ctx.arc(cx, cy, rHijau, 0, Math.PI * 2); ctx.stroke();
+
+            // 1. BAR KUNING
+            ctx.lineWidth = 10;
+            for (var i = 0; i < 5; i++) {
+              ctx.beginPath();
+              ctx.arc(cx, cy, rKuning, (i * 72 - 85) * Math.PI / 180, ((i + 1) * 72 - 95) * Math.PI / 180);
+              ctx.strokeStyle = (i < stepFaceId) ? '#FACC15' : 'rgba(255, 255, 255, 0.6)'; // Kuning atau Putih
+              ctx.stroke();
+            }
+
+            // 2. BAR HIJAU
+            ctx.lineWidth = 14;
+            ctx.beginPath(); ctx.arc(cx, cy, rHijau, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)'; // Rel abu-abu
+            ctx.stroke();
+            
+            if (persenTahan > 0) {
+              ctx.beginPath(); ctx.arc(cx, cy, rHijau, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * persenTahan));
+              ctx.strokeStyle = '#10B981'; // Bar hijau melingkar
+              ctx.stroke();
+            }
+
+            var teksInst = ["Hadap Lurus", "Toleh Penuh ke Kiri", "Toleh Penuh ke Kanan", "Tunduk / Mendongak", "Senyum Paling Lebar"][stepFaceId];
+            document.getElementById('teksInstruksi').innerText = teksInst;
+
+            var liveHint = 'Mencari wajah...', lolosSyarat = false;
+
+            if (resized.length > 0) {
+              var box = resized[0].detection.box, lms = resized[0].landmarks.positions;
+              var relX = (lms[30].x - box.x) / box.width, relY = (lms[30].y - box.y) / box.height; 
+              var rasioSenyum = Math.abs(lms[54].x - lms[48].x) / box.width; 
+
+              if (stepFaceId === 0 && relX > 0.42 && relX < 0.58 && relY > 0.35 && relY < 0.70) { lolosSyarat = true; liveHint = '✅ Pas! Tahan posisi...'; }
+              else if (stepFaceId === 1) {
+                if (relX > 0.65) { lolosSyarat = true; arahTolehPertama = 1; liveHint = '✅ Tahan...'; }
+                else if (relX < 0.35) { lolosSyarat = true; arahTolehPertama = -1; liveHint = '✅ Tahan...'; }
+              } else if (stepFaceId === 2) {
+                if ((arahTolehPertama === 1 && relX < 0.35) || (arahTolehPertama === -1 && relX > 0.65)) { lolosSyarat = true; liveHint = '✅ Tahan...'; }
+              } else if (stepFaceId === 3 && (relY > 0.65 || relY < 0.35)) { lolosSyarat = true; liveHint = '✅ Tahan...'; }
+              else if (stepFaceId === 4 && rasioSenyum > 0.31) { lolosSyarat = true; liveHint = '✅ Tahan...'; }
+
+              if (lolosSyarat) {
+                document.getElementById('teksLiveHint').style.color = '#34D399'; 
+                if (durasiTahan >= 1200) { 
+                  dataVektorSementara.push(resized[0].descriptor); stepFaceId++; waktuTahanPosisi = performance.now(); bunyiBip(800 + stepFaceId * 100); 
+                  if (stepFaceId >= 5) prosesSelesaiDanKirim();
+                }
+              } else { document.getElementById('teksLiveHint').style.color = '#FACC15'; waktuTahanPosisi = now; }
+            } else { document.getElementById('teksLiveHint').style.color = '#F87171'; waktuTahanPosisi = now; }
+            document.getElementById('teksLiveHint').innerText = liveHint;
+          }
+        } catch (e) {}
+      }
+      isProcessingAI = false; requestAnimationFrame(loopUtamaMobile);
+    }
+  </script>
+</body>
+</html>

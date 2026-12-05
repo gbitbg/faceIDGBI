@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Kios Absensi Face ID - GBI Tebing Tinggi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <style>
+    body { margin: 0; background: #0F172A; color: white; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-direction: column; align-items: center; height: 100vh; overflow: hidden; }
+    .header { width: 100%; padding: 20px; background: #1E293B; text-align: center; font-size: 24px; font-weight: 800; border-bottom: 4px solid #059669; }
+    .kamera-container { position: relative; margin-top: 40px; border: 8px solid #334155; border-radius: 16px; overflow: hidden; width: 90vw; max-width: 640px; height: 60vh; max-height: 480px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    canvas.overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    #statusTeks { margin-top: 20px; font-size: 16px; font-weight: 700; color: #FACC15; text-align: center; padding: 0 15px; }
+    .kartu-berhasil { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; background: #059669; padding: 30px 40px; border-radius: 16px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.8); animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .kartu-berhasil h2 { margin: 0 0 10px 0; font-size: 32px; color: white; }
+    .kartu-berhasil p { margin: 0; font-size: 18px; color: #D1FAE5; }
+    @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <div class="header">KIOS ABSENSI GEREJA</div>
+  
+  <div class="kamera-container">
+    <video id="videoCam" autoplay muted playsinline></video>
+    <canvas id="cvOverlay" class="overlay"></canvas>
+  </div>
+
+  <div id="statusTeks">⏳ Mengunduh AI & Menyinkronkan Database Gereja...</div>
+
+  <div class="kartu-berhasil" id="panelBerhasil">
+    <h2 id="namaJemaatLabel">NAMA JEMAAT</h2>
+    <p id="ktjLabel">NOMOR-KTJ</p>
+    <p style="margin-top: 15px; font-weight: bold; color: #FDE047; font-size: 15px;">✅ Kehadiran Terverifikasi!</p>
+  </div>
+
+  <script>
+    // --- GANTI URL DI BAWAH INI DENGAN URL APPS SCRIPT DUMMY TERBARU KAMU ---
+    var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWn72Yym-NRx2B0uduS684tK1e9Yz4oiNUPYPz5PZqcGWYRhrrDlnuvpGnQmsJvWu-/exec';
+    
+    var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+    var faceMatcher = null;
+    var mesinAktif = false;
+    var terakhirAbsen = 0; 
+
+    window.onload = async function() {
+      var status = document.getElementById('statusTeks');
+      
+      try {
+        var stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } 
+        });
+        document.getElementById('videoCam').srcObject = stream;
+
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+
+        status.innerText = "⏳ Mengambil data wajah dari Google Sheets...";
+
+        var response = await fetch(APP_SCRIPT_URL + "?action=ambil_data_wajah");
+        var dataJemaat = await response.json();
+
+        if (dataJemaat.length === 0) {
+          status.innerText = "⚠️ Belum ada jemaat yang terdaftar di database.";
+          return;
+        }
+
+        var labeledDescriptors = dataJemaat.map(function(jemaat) {
+          var descriptors = jemaat.vektor.map(function(v) { return new Float32Array(v); });
+          return new faceapi.LabeledFaceDescriptors(jemaat.nama + "|" + jemaat.ktj, descriptors);
+        });
+
+        faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.45);
+
+        status.innerText = "✅ Sistem Siap! Silakan berdiri di depan kamera.";
+        status.style.color = "#34D399";
+        mesinAktif = true;
+        
+        requestAnimationFrame(loopPemindaian);
+        
+      } catch (err) {
+        status.innerText = "❌ Terjadi Kesalahan: " + err.message;
+        status.style.color = "#F87171";
+      }
+    };
+
+    async function loopPemindaian() {
+      var video = document.getElementById('videoCam');
+      var cv = document.getElementById('cvOverlay');
+      
+      if (mesinAktif && video.readyState >= 2) {
+        faceapi.matchDimensions(cv, { width: video.videoWidth, height: video.videoHeight });
+
+        var deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ scoreThreshold: 0.5 }))
+                                   .withFaceLandmarks(true)
+                                   .withFaceDescriptor();
+
+        var ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        if (deteksi) {
+          var resized = faceapi.resizeResults(deteksi, { width: video.videoWidth, height: video.videoHeight });
+          
+          var drawBox = new faceapi.draw.DrawBox(resized.detection.box, { label: "Memproses...", boxColor: '#FACC15' });
+          drawBox.draw(cv);
+
+          var hasilCocok = faceMatcher.findBestMatch(deteksi.descriptor);
+          
+          if (hasilCocok.label !== 'unknown') {
+            var now = performance.now();
+            if (now - terakhirAbsen > 4000) { 
+              terakhirAbsen = now;
+              
+              var pisah = hasilCocok.label.split('|');
+              document.getElementById('namaJemaatLabel').innerText = pisah[0];
+              document.getElementById('ktjLabel').innerText = pisah[1];
+              
+              var panel = document.getElementById('panelBerhasil');
+              panel.style.display = 'block';
+              
+              var drawBoxSukses = new faceapi.draw.DrawBox(resized.detection.box, { label: pisah[0], boxColor: '#059669' });
+              ctx.clearRect(0, 0, cv.width, cv.height);
+              drawBoxSukses.draw(cv);
+
+              setTimeout(function() { panel.style.display = 'none'; }, 3500);
+            }
+          } else {
+            var drawBoxGagal = new faceapi.draw.DrawBox(resized.detection.box, { label: "Tidak Dikenali", boxColor: '#EF4444' });
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            drawBoxGagal.draw(cv);
+          }
+        }
+      }
+      setTimeout(function() { requestAnimationFrame(loopPemindaian); }, 100); 
+    }
+  </script>
+</body>
+</html>
