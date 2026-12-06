@@ -15,18 +15,18 @@
     canvas#cvOverlay { z-index: 5; pointer-events: none; }
     .mirror { transform: scaleX(-1); }
 
-    .top-panel { position: absolute; top: 20px; left: 20px; right: 20px; z-index: 10; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(51, 65, 85, 0.5); border-radius: 16px; padding: 16px; text-align: center; }
-    .status-text { color: #FACC15; font-size: 13px; font-weight: 700; margin-top: 8px; }
+    .top-panel { position: absolute; top: 20px; left: 20px; right: 20px; z-index: 10; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(51, 65, 85, 0.6); border-radius: 16px; padding: 16px; text-align: center; }
+    .status-text { color: #FACC15; font-size: 13px; font-weight: 700; margin-top: 8px; line-height: 1.45; }
 
     .bottom-panel { position: absolute; bottom: 40px; left: 20px; right: 20px; z-index: 10; text-align: center; display: flex; flex-direction: column; gap: 12px; }
     .instruction-text { background: transparent; color: #FDE68A; font-size: 22px; font-weight: 800; padding: 12px; text-shadow: 0 2px 8px rgba(0,0,0,1); }
     .live-hint { color: #FACC15; font-size: 15px; font-weight: 700; background: rgba(0, 0, 0, 0.8); padding: 8px 16px; border-radius: 20px; display: inline-block; margin: 0 auto; }
     
     #btnMulai { background: #059669; color: white; border: 2px solid #34D399; padding: 16px; font-size: 18px; font-weight: 800; border-radius: 14px; width: 100%; cursor: pointer; display: none; box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4); z-index: 50; }
-    .btn-tukar { position: absolute; top: 120px; right: 20px; background: rgba(30, 41, 59, 0.95); border: 2px solid #3B82F6; color: white; padding: 10px 15px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; z-index: 90; }
+    .btn-tukar { position: absolute; top: 126px; right: 20px; background: rgba(30, 41, 59, 0.95); border: 2px solid #3B82F6; color: white; padding: 10px 15px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; z-index: 90; }
     
-    .result-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0B1120; z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 30px; text-align: center; }
-    .btn-aksi-hasil { margin-top: 16px; padding: 14px 22px; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; text-decoration: none; border: none; display: none; width: 100%; max-width: 320px; text-align: center; }
+    .result-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0B1120; z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 28px; text-align: center; }
+    .btn-aksi-hasil { margin-top: 14px; padding: 14px 22px; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; text-decoration: none; border: none; display: none; width: 100%; max-width: 330px; text-align: center; }
     .btn-kembali-sukses { background: #059669; color: #FFFFFF; border: 2px solid #34D399; }
     .btn-coba-ulang { background: #CA9E2B; color: #FFFFFF; }
     .btn-kembali-biasa { background: #1E293B; color: #E2E8F0; border: 1px solid #475569; margin-top: 10px; }
@@ -44,7 +44,7 @@
   <div class="top-panel" id="panelAtas">
     <strong style="color: #38BDF8; font-size: 16px;">REGISTRASI FACE ID</strong>
     <div style="color: white; font-size: 14px; margin-top: 4px;" id="lblIdentitas">Memuat data...</div>
-    <div class="status-text" id="statusAi">⏳ Mengunduh AI...</div>
+    <div class="status-text" id="statusAi">⏳ Mengunduh AI &amp; menyiapkan kamera...</div>
   </div>
 
   <div class="bottom-panel" id="panelBawah">
@@ -56,11 +56,12 @@
   </div>
 
   <div class="result-screen" id="layarHasil">
-    <div style="font-size: 60px; margin-bottom: 20px;" id="ikonHasil">⏳</div>
-    <h2 style="color: white; margin: 0 0 10px;" id="judulHasil">Menyimpan Data...</h2>
-    <p style="color: #94A3B8; font-size: 14px; max-width: 340px; line-height: 1.5;" id="pesanHasil">Sedang mengenkripsi dan mengirim data ke server...</p>
+    <div style="font-size: 60px; margin-bottom: 18px;" id="ikonHasil">⏳</div>
+    <h2 style="color: white; margin: 0 0 10px; font-size: 21px;" id="judulHasil">Memverifikasi Wajah...</h2>
+    <p style="color: #CBD5E1; font-size: 14px; max-width: 350px; line-height: 1.55; margin: 0 0 6px;" id="pesanHasil">Sedang mencocokkan wajah dengan pas foto resmi kartu Anda...</p>
     <a id="btnKembaliOtomatis" href="#" class="btn-aksi-hasil btn-kembali-sukses">🪪 Buka Kartu KTJ Sekarang</a>
-    <button id="btnKirimUlang" class="btn-aksi-hasil btn-coba-ulang" onclick="prosesSelesaiDanKirim()">🔄 Coba Kirim Ulang</button>
+    <button id="btnPindaiUlang" class="btn-aksi-hasil btn-coba-ulang" onclick="ulangiPemindaianWajah()">🔄 Pindai Ulang Wajah</button>
+    <button id="btnKirimUlang" class="btn-aksi-hasil btn-coba-ulang" onclick="kirimVektorKeServer()">🔄 Coba Kirim Ulang</button>
     <a id="btnKembaliGagal" href="#" class="btn-aksi-hasil btn-kembali-biasa">⬅️ Kembali ke Portal Jemaat</a>
   </div>
 
@@ -68,11 +69,18 @@
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
-    
-    var ktjJemaat = "", namaJemaat = "Jemaat", tokenKembali = "", portalTujuan = APP_SCRIPT_URL;
+    var BATAS_COCOK_WAJAH = 0.62; // Toleransi ramah untuk perubahan rambut, pencahayaan, dan kacamata
+    var MAKS_COBA_COCOK = 3;
+
+    var ktjJemaat = '', namaJemaat = 'Jemaat', tokenKembali = '', portalTujuan = APP_SCRIPT_URL;
     var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
     var dataVektorSementara = [], waktuTahanPosisi = 0, arahTolehPertama = 0;
     var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false;
+    var descriptorFotoResmi = null, jumlahGagalCocok = 0;
+
+    function ambilUrlServerAktif() {
+      return (portalTujuan.slice(-5) === '/exec') ? portalTujuan : APP_SCRIPT_URL;
+    }
 
     function buatUrlKembaliKePortal() {
       var sep = (portalTujuan.indexOf('?') === -1) ? '?' : '&';
@@ -91,66 +99,208 @@
       } catch (e) {}
     }
 
+    function sembunyikanSemuaTombolHasil() {
+      document.getElementById('btnKembaliOtomatis').style.display = 'none';
+      document.getElementById('btnPindaiUlang').style.display = 'none';
+      document.getElementById('btnKirimUlang').style.display = 'none';
+      document.getElementById('btnKembaliGagal').style.display = 'none';
+    }
+
+    function tampilkanLayarBlokir(ikon, judul, warnaJudul, pesan, pakaiTokenKembali) {
+      matikanKamera();
+      modeRegistrasiAktif = false;
+      aiSiap = false;
+      document.getElementById('panelAtas').style.display = 'none';
+      document.getElementById('panelBawah').style.display = 'none';
+      document.getElementById('btnTukar').style.display = 'none';
+      sembunyikanSemuaTombolHasil();
+      document.getElementById('ikonHasil').textContent = ikon;
+      document.getElementById('judulHasil').textContent = judul;
+      document.getElementById('judulHasil').style.color = warnaJudul;
+      document.getElementById('pesanHasil').textContent = pesan;
+      var btnBalik = document.getElementById('btnKembaliGagal');
+      btnBalik.href = pakaiTokenKembali ? buatUrlKembaliKePortal() : portalTujuan;
+      btnBalik.textContent = '⬅️ Kembali ke Portal Jemaat';
+      btnBalik.style.display = 'inline-block';
+      document.getElementById('layarHasil').style.display = 'flex';
+    }
+
     window.onload = async function() {
       var urlParams = new URLSearchParams(window.location.search);
-      ktjJemaat = urlParams.get('ktj') || "";
-      namaJemaat = urlParams.get('nama') || "Jemaat";
-      tokenKembali = urlParams.get('token') || "";
-      var rawReturnUrl = urlParams.get('returnUrl') || "";
+      ktjJemaat = (urlParams.get('ktj') || '').trim().toUpperCase();
+      namaJemaat = (urlParams.get('nama') || 'Jemaat').trim();
+      tokenKembali = (urlParams.get('token') || '').trim();
+      var rawReturnUrl = (urlParams.get('returnUrl') || '').trim();
       if (rawReturnUrl.indexOf('https://script.google.com/macros/s/') === 0) {
         portalTujuan = rawReturnUrl;
       } else {
         portalTujuan = APP_SCRIPT_URL;
       }
 
-      if (!ktjJemaat) {
-        document.getElementById('lblIdentitas').innerHTML = '<span style="color:#F87171;">Akses Ilegal! Buka via Portal.</span>';
-        document.getElementById('statusAi').style.display = 'none';
-        document.getElementById('btnTukar').style.display = 'none';
+      if (!ktjJemaat || !tokenKembali) {
+        tampilkanLayarBlokir(
+          '🔒',
+          'Akses Wajib dari Portal Jemaat',
+          '#F87171',
+          'Demi keamanan data wajah, halaman ini hanya bisa dibuka lewat tombol "Daftar FACE ID" di dalam Portal Jemaat setelah Anda memasukkan NIK.',
+          false
+        );
         return;
       }
-      document.getElementById('lblIdentitas').innerHTML = '<strong>' + namaJemaat + '</strong> (' + ktjJemaat + ')';
-      ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+
+      // Render identitas aman (anti-XSS dengan textContent)
+      var lblEl = document.getElementById('lblIdentitas');
+      lblEl.textContent = '';
+      var strongNama = document.createElement('strong');
+      strongNama.textContent = namaJemaat;
+      lblEl.appendChild(strongNama);
+      lblEl.appendChild(document.createTextNode(' (' + ktjJemaat + ')'));
+
+      try {
+        ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (eAud) {}
+
       await nyalakanKameraBebasZoom();
-      await muatModelAi();
+      await muatModelAiDanFotoResmi();
     };
 
     async function nyalakanKameraBebasZoom() {
       var video = document.getElementById('videoCam');
       matikanKamera();
       try {
-        streamKamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arahKamera, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        streamKamera = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: arahKamera, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
         video.srcObject = streamKamera;
         if (arahKamera === 'user') video.classList.add('mirror');
         else video.classList.remove('mirror');
-      } catch (e) {}
+      } catch (e) {
+        document.getElementById('statusAi').textContent = '⚠️ Izin kamera belum aktif. Mohon izinkan kamera di browser HP Anda.';
+        document.getElementById('statusAi').style.color = '#F87171';
+      }
     }
 
-    function tukarKamera() { arahKamera = (arahKamera === 'user') ? 'environment' : 'user'; nyalakanKameraBebasZoom(); }
+    function tukarKamera() {
+      arahKamera = (arahKamera === 'user') ? 'environment' : 'user';
+      nyalakanKameraBebasZoom();
+    }
 
-    async function muatModelAi() {
+    function muatGambarDariDataUri(dataUri) {
+      return new Promise(function(resolve, reject) {
+        var img = new Image();
+        img.onload = function() { resolve(img); };
+        img.onerror = function() { reject(new Error('Gagal membaca gambar foto resmi.')); };
+        img.src = dataUri;
+      });
+    }
+
+    async function muatModelAiDanFotoResmi() {
+      var stEl = document.getElementById('statusAi');
       try {
-        await Promise.all([ faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL), faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL), faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL) ]);
+        stEl.textContent = '⏳ Mengunduh AI Pengenal Wajah...';
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+
+        stEl.textContent = '⏳ Mengambil pas foto resmi KTJ untuk verifikasi...';
+        var urlFoto = ambilUrlServerAktif() +
+          '?action=ambil_foto_verif&ktj=' + encodeURIComponent(ktjJemaat) +
+          '&token=' + encodeURIComponent(tokenKembali);
+
+        var resp = await fetch(urlFoto);
+        var json = await resp.json();
+
+        if (!json || json.status !== 'sukses') {
+          tampilkanLayarBlokir(
+            '⏳',
+            'Sesi Pendaftaran Tidak Sah / Habis',
+            '#FACC15',
+            (json && json.pesan) ? json.pesan : 'Sesi pendaftaran Face ID sudah kedaluwarsa. Silakan kembali ke Portal Jemaat dan tekan tombol Daftar Face ID kembali.',
+            false
+          );
+          return;
+        }
+
+        if (!json.foto || json.foto.indexOf('data:image/') !== 0) {
+          tampilkanLayarBlokir(
+            '🖼️',
+            'Pas Foto Resmi Belum Tersedia',
+            '#FACC15',
+            'Pas foto di kartu KTJ Anda belum tersedia untuk dicocokkan. Silakan kembali ke Portal Jemaat, klik "Ubah Data / Ganti Foto" untuk mengunggah pas foto yang jelas, atau hubungi Admin Gereja.',
+            true
+          );
+          return;
+        }
+
+        stEl.textContent = '⏳ Membaca ciri wajah dari pas foto resmi KTJ...';
+        var imgRef = await muatGambarDariDataUri(json.foto);
+        var detRef = await faceapi
+          .detectSingleFace(imgRef, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.30 }))
+          .withFaceLandmarks(true)
+          .withFaceDescriptor();
+
+        if (!detRef) {
+          detRef = await faceapi
+            .detectSingleFace(imgRef, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.20 }))
+            .withFaceLandmarks(true)
+            .withFaceDescriptor();
+        }
+
+        if (!detRef || !detRef.descriptor) {
+          tampilkanLayarBlokir(
+            '🖼️',
+            'Pas Foto Kartu Kurang Jelas',
+            '#FACC15',
+            'Wajah pada pas foto resmi KTJ Anda terlalu buram/terpotong untuk dibaca otomatis. Silakan kembali ke Portal Jemaat, klik "Ubah Data / Ganti Foto" dengan foto wajah yang lebih jelas, atau hubungi Admin Gereja.',
+            true
+          );
+          return;
+        }
+
+        descriptorFotoResmi = detRef.descriptor;
         aiSiap = true;
-        document.getElementById('statusAi').innerText = '✅ Kamera Siap! Silakan mulai.';
-        document.getElementById('statusAi').style.color = '#34D399';
+        stEl.textContent = '✅ Kamera & Pas Foto Resmi Siap! Silakan mulai.';
+        stEl.style.color = '#34D399';
         document.getElementById('btnMulai').style.display = 'block';
         requestAnimationFrame(loopUtamaMobile);
-      } catch (err) {}
+      } catch (err) {
+        stEl.textContent = '❌ Gagal menyiapkan verifikasi wajah. Periksa internet lalu muat ulang halaman.';
+        stEl.style.color = '#F87171';
+      }
     }
 
     function mulaiPerekaman() {
-      if (ctxAudio.state === 'suspended') ctxAudio.resume();
+      if (ctxAudio && ctxAudio.state === 'suspended') ctxAudio.resume();
       document.getElementById('panelAtas').style.display = 'none';
       document.getElementById('btnMulai').style.display = 'none';
       document.getElementById('btnTukar').style.display = 'none';
       document.getElementById('areaInstruksi').style.display = 'flex';
-      modeRegistrasiAktif = true; stepFaceId = 0; dataVektorSementara = [];
+      modeRegistrasiAktif = true;
+      stepFaceId = 0;
+      dataVektorSementara = [];
       waktuTahanPosisi = performance.now();
+    }
+
+    function ulangiPemindaianWajah() {
+      document.getElementById('layarHasil').style.display = 'none';
+      document.getElementById('panelAtas').style.display = 'block';
+      document.getElementById('panelBawah').style.display = 'flex';
+      document.getElementById('areaInstruksi').style.display = 'none';
+      document.getElementById('btnMulai').style.display = 'block';
+      document.getElementById('btnTukar').style.display = 'block';
+      dataVektorSementara = [];
+      stepFaceId = 0;
+      modeRegistrasiAktif = false;
+      aiSiap = true;
+      requestAnimationFrame(loopUtamaMobile);
     }
 
     function bunyiBip(freq) {
       try {
+        if (!ctxAudio) return;
         var osc = ctxAudio.createOscillator(), gain = ctxAudio.createGain();
         osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
         gain.gain.setValueAtTime(0.1, ctxAudio.currentTime);
@@ -166,35 +316,83 @@
       return btoa(encodeURIComponent(out.join('')));
     }
 
+    function hitungJarakTerbaikKeFotoResmi() {
+      if (!descriptorFotoResmi || !dataVektorSementara.length) return 99;
+      var minDist = 99;
+      for (var i = 0; i < dataVektorSementara.length; i++) {
+        var d = faceapi.euclideanDistance(descriptorFotoResmi, dataVektorSementara[i]);
+        if (d < minDist) minDist = d;
+      }
+      return minDist;
+    }
+
     async function prosesSelesaiDanKirim() {
       modeRegistrasiAktif = false;
       aiSiap = false;
-      document.getElementById('cvOverlay').getContext('2d').clearRect(0,0,9999,9999);
+      document.getElementById('cvOverlay').getContext('2d').clearRect(0, 0, 9999, 9999);
       document.getElementById('panelBawah').style.display = 'none';
       document.getElementById('layarHasil').style.display = 'flex';
-      document.getElementById('ikonHasil').innerText = '⏳';
-      document.getElementById('judulHasil').innerText = 'Menyimpan Data...';
+      sembunyikanSemuaTombolHasil();
+
+      document.getElementById('ikonHasil').textContent = '🔍';
+      document.getElementById('judulHasil').textContent = 'Mencocokkan dengan Pas Foto KTJ...';
       document.getElementById('judulHasil').style.color = '#FFFFFF';
-      document.getElementById('pesanHasil').innerText = 'Sedang mengenkripsi dan mengirim data wajah ke server gereja...';
-      document.getElementById('btnKembaliOtomatis').style.display = 'none';
-      document.getElementById('btnKirimUlang').style.display = 'none';
-      document.getElementById('btnKembaliGagal').style.display = 'none';
+      document.getElementById('pesanHasil').textContent = 'Memastikan wajah yang dipindai cocok dengan pemilik sah kartu ini...';
+
+      var jarakTerbaik = hitungJarakTerbaikKeFotoResmi();
+      if (jarakTerbaik > BATAS_COCOK_WAJAH) {
+        jumlahGagalCocok++;
+        var urlBalikPortal = buatUrlKembaliKePortal();
+        var btnBalik = document.getElementById('btnKembaliGagal');
+        btnBalik.href = urlBalikPortal;
+        btnBalik.style.display = 'inline-block';
+
+        if (jumlahGagalCocok < MAKS_COBA_COCOK) {
+          document.getElementById('ikonHasil').textContent = '⚠️';
+          document.getElementById('judulHasil').textContent = 'Wajah Belum Cocok (' + jumlahGagalCocok + '/' + MAKS_COBA_COCOK + ')';
+          document.getElementById('judulHasil').style.color = '#FACC15';
+          document.getElementById('pesanHasil').textContent =
+            'Wajah di kamera belum cocok dengan pas foto resmi pada kartu KTJ Anda. Pastikan pencahayaan cukup terang, hadapkan wajah jelas ke kamera, atau perbarui pas foto Anda di Portal Jemaat.';
+          document.getElementById('btnPindaiUlang').style.display = 'inline-block';
+          btnBalik.textContent = '✏️ Kembali ke Portal (Ganti Pas Foto)';
+        } else {
+          matikanKamera();
+          document.getElementById('ikonHasil').textContent = '🛑';
+          document.getElementById('judulHasil').textContent = 'Wajah Tidak Cocok Setelah 3x Coba';
+          document.getElementById('judulHasil').style.color = '#F87171';
+          document.getElementById('pesanHasil').textContent =
+            'Jika pas foto di kartu Anda sudah sangat lama atau berbeda dengan wajah saat ini, silakan kembali ke Portal Jemaat untuk memperbarui pas foto, atau hubungi Admin Gereja agar dibantu.';
+          btnBalik.textContent = '⬅️ Kembali ke Portal Jemaat';
+        }
+        return;
+      }
+
+      await kirimVektorKeServer();
+    }
+
+    async function kirimVektorKeServer() {
+      sembunyikanSemuaTombolHasil();
+      document.getElementById('layarHasil').style.display = 'flex';
+      document.getElementById('ikonHasil').textContent = '⏳';
+      document.getElementById('judulHasil').textContent = 'Wajah Cocok! Menyimpan Data...';
+      document.getElementById('judulHasil').style.color = '#34D399';
+      document.getElementById('pesanHasil').textContent = 'Sedang mengenkripsi dan mengirim data wajah ke server gereja...';
 
       var urlKembali = buatUrlKembaliKePortal();
-      var urlPostServer = (portalTujuan.slice(-5) === '/exec') ? portalTujuan : APP_SCRIPT_URL;
+      var urlPostServer = ambilUrlServerAktif();
 
       try {
         var vektorString = enkripsiString(JSON.stringify(dataVektorSementara.map(function(d) { return Array.from(d); })));
         var req = await fetch(urlPostServer, {
           method: 'POST',
-          body: JSON.stringify({ ktj: ktjJemaat, vektor: vektorString }),
+          body: JSON.stringify({ ktj: ktjJemaat, token: tokenKembali, vektor: vektorString }),
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
         var res = await req.json();
-        if (res.status === 'sukses') {
+        if (res && res.status === 'sukses') {
           matikanKamera();
-          document.getElementById('ikonHasil').innerText = '✅';
-          document.getElementById('judulHasil').innerText = 'Pendaftaran Wajah Selesai!';
+          document.getElementById('ikonHasil').textContent = '✅';
+          document.getElementById('judulHasil').textContent = 'Pendaftaran Wajah Selesai!';
           document.getElementById('judulHasil').style.color = '#34D399';
 
           var btnOtomatis = document.getElementById('btnKembaliOtomatis');
@@ -202,31 +400,39 @@
           btnOtomatis.style.display = 'inline-block';
 
           var sisaDetik = 2;
-          document.getElementById('pesanHasil').innerText =
-            'Data Face ID Anda tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
+          document.getElementById('pesanHasil').textContent =
+            'Wajah terverifikasi & tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
 
           var timer = setInterval(function() {
             sisaDetik--;
             if (sisaDetik > 0) {
-              document.getElementById('pesanHasil').innerText =
-                'Data Face ID Anda tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
+              document.getElementById('pesanHasil').textContent =
+                'Wajah terverifikasi & tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
             } else {
               clearInterval(timer);
-              document.getElementById('pesanHasil').innerText = 'Membuka Portal KTJ Anda...';
+              document.getElementById('pesanHasil').textContent = 'Membuka Portal KTJ Anda...';
               window.location.replace(urlKembali);
             }
           }, 1000);
         } else {
-          throw new Error(res.pesan || 'Server menolak data.');
+          document.getElementById('ikonHasil').textContent = '❌';
+          document.getElementById('judulHasil').textContent = 'Penyimpanan Ditolak Server';
+          document.getElementById('judulHasil').style.color = '#F87171';
+          document.getElementById('pesanHasil').textContent = (res && res.pesan) ? res.pesan : 'Tiket sesi tidak valid. Silakan ulangi dari Portal Jemaat.';
+          var btnBalikErr = document.getElementById('btnKembaliGagal');
+          btnBalikErr.href = portalTujuan;
+          btnBalikErr.textContent = '⬅️ Kembali ke Portal Jemaat';
+          btnBalikErr.style.display = 'inline-block';
         }
       } catch (e) {
-        document.getElementById('ikonHasil').innerText = '❌';
-        document.getElementById('judulHasil').innerText = 'Gagal Mengirim Data';
+        document.getElementById('ikonHasil').textContent = '❌';
+        document.getElementById('judulHasil').textContent = 'Gagal Mengirim Data';
         document.getElementById('judulHasil').style.color = '#F87171';
-        document.getElementById('pesanHasil').innerText = 'Koneksi terganggu. Tekan tombol di bawah untuk mengirim ulang tanpa perlu memindai wajah lagi.';
+        document.getElementById('pesanHasil').textContent = 'Koneksi internet terganggu. Tekan tombol di bawah untuk mengirim ulang tanpa perlu memindai wajah lagi.';
         document.getElementById('btnKirimUlang').style.display = 'inline-block';
         var btnBalik = document.getElementById('btnKembaliGagal');
         btnBalik.href = urlKembali;
+        btnBalik.textContent = '⬅️ Kembali ke Portal Jemaat';
         btnBalik.style.display = 'inline-block';
       }
     }
@@ -249,13 +455,14 @@
 
         if (modeRegistrasiAktif) {
           var cx = cv.width / 2;
-          var cy = cv.height / 2 - (cv.height * 0.05); 
+          var cy = cv.height / 2 - (cv.height * 0.05);
           var R = Math.min(cv.width, cv.height) * 0.40;
-          
+
           var durasiTahan = Math.max(0, now - waktuTahanPosisi);
           var persenTahan = Math.min(1, durasiTahan / 800);
 
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.90)'; 
+          // 1. LATAR HITAM (TIRUAN ANDROID FACE UNLOCK)
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.90)';
           ctx.fillRect(0, 0, cv.width, cv.height);
           ctx.globalCompositeOperation = 'destination-out';
           ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
@@ -265,6 +472,7 @@
           var rKuning = R + 15;
           var rHijau = R;
 
+          // 2. BAR KUNING
           ctx.lineWidth = 10;
           for (var i = 0; i < 5; i++) {
             ctx.beginPath();
@@ -273,6 +481,7 @@
             ctx.stroke();
           }
 
+          // 3. BAR HIJAU
           ctx.lineWidth = 14;
           ctx.beginPath(); ctx.arc(cx, cy, rHijau, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.stroke();
@@ -281,18 +490,21 @@
             ctx.strokeStyle = '#10B981'; ctx.stroke();
           }
 
-          var teksInst = ["Posisikan Lurus di Tengah", "Toleh Sedikit ke Kiri", "Toleh Sedikit ke Kanan", "Tunduk atau Mendongak", "Senyum Terlihat Gigi"][stepFaceId];
-          document.getElementById('teksInstruksi').innerText = teksInst;
+          var teksInst = ['Posisikan Lurus di Tengah', 'Toleh Sedikit ke Kiri', 'Toleh Sedikit ke Kanan', 'Tunduk atau Mendongak', 'Senyum Terlihat Gigi'][stepFaceId];
+          document.getElementById('teksInstruksi').textContent = teksInst;
 
           var liveHint = 'Mencari wajah...', warnaHint = '#FACC15';
 
           try {
-            var deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 })).withFaceLandmarks(true).withFaceDescriptor();
+            var deteksi = await faceapi
+              .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }))
+              .withFaceLandmarks(true)
+              .withFaceDescriptor();
 
             if (deteksi) {
               var box = deteksi.detection.box, lms = deteksi.landmarks.positions;
-              var relX = (lms[30].x - box.x) / box.width, relY = (lms[30].y - box.y) / box.height; 
-              var rasioSenyum = Math.abs(lms[54].x - lms[48].x) / box.width; 
+              var relX = (lms[30].x - box.x) / box.width, relY = (lms[30].y - box.y) / box.height;
+              var rasioSenyum = Math.abs(lms[54].x - lms[48].x) / box.width;
               var lolosSyarat = false;
 
               if (stepFaceId === 0) {
@@ -309,20 +521,32 @@
               }
 
               if (lolosSyarat) {
-                warnaHint = '#34D399'; 
-                if (durasiTahan >= 800) { 
-                  dataVektorSementara.push(deteksi.descriptor); stepFaceId++; waktuTahanPosisi = performance.now(); bunyiBip(800 + stepFaceId * 100); 
+                warnaHint = '#34D399';
+                if (durasiTahan >= 800) {
+                  dataVektorSementara.push(deteksi.descriptor);
+                  stepFaceId++;
+                  waktuTahanPosisi = performance.now();
+                  bunyiBip(800 + stepFaceId * 100);
                   if (stepFaceId >= 5) prosesSelesaiDanKirim();
                 }
-              } else { waktuTahanPosisi = now; }
-            } else { liveHint = 'Wajah tidak terbaca jelas'; warnaHint = '#F87171'; waktuTahanPosisi = now; }
-          } catch (e) { waktuTahanPosisi = now; }
-          
-          document.getElementById('teksLiveHint').innerText = liveHint;
+              } else {
+                waktuTahanPosisi = now;
+              }
+            } else {
+              liveHint = 'Wajah tidak terbaca jelas';
+              warnaHint = '#F87171';
+              waktuTahanPosisi = now;
+            }
+          } catch (e) {
+            waktuTahanPosisi = now;
+          }
+
+          document.getElementById('teksLiveHint').textContent = liveHint;
           document.getElementById('teksLiveHint').style.color = warnaHint;
         }
       }
-      isProcessingAI = false; requestAnimationFrame(loopUtamaMobile);
+      isProcessingAI = false;
+      requestAnimationFrame(loopUtamaMobile);
     }
   </script>
 </body>
