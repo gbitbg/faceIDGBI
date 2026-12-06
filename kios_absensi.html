@@ -37,7 +37,7 @@
   </div>
 
   <script>
-    // --- GANTI URL DI BAWAH INI DENGAN URL APPS SCRIPT DUMMY TERBARU KAMU ---
+    // --- PASTIKAN URL INI SAMA DENGAN WEB APP YANG AKTIF DI GOOGLE SCRIPT MU ---
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWn72Yym-NRx2B0uduS684tK1e9Yz4oiNUPYPz5PZqcGWYRhrrDlnuvpGnQmsJvWu-/exec';
     
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
@@ -96,8 +96,9 @@
       if (mesinAktif && video.readyState >= 2) {
         faceapi.matchDimensions(cv, { width: video.videoWidth, height: video.videoHeight });
 
+        // PERBAIKAN: withFaceLandmarks() tanpa 'true'
         var deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ scoreThreshold: 0.5 }))
-                                   .withFaceLandmarks(true)
+                                   .withFaceLandmarks()
                                    .withFaceDescriptor();
 
         var ctx = cv.getContext('2d');
