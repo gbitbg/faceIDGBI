@@ -12,7 +12,6 @@
     
     .stage-wrap { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; display: flex; justify-content: center; align-items: center; overflow: hidden; background: #000; }
     
-    /* Pengaturan Kamera Anti-Zoom yang Terbukti Berhasil */
     video#videoCam, canvas#cvOverlay { 
       position: absolute; top: 0; left: 0; 
       width: 100%; height: 100%; 
@@ -36,7 +35,7 @@
 <body>
 
   <div class="stage-wrap">
-    <video id="videoCam" autoplay muted playsinline style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;"></video>
+    <video id="videoCam" autoplay muted playsinline></video>
     <canvas id="cvOverlay"></canvas>
   </div>
 
@@ -65,6 +64,8 @@
   <script>
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
+    
+    // --- PASTIKAN URL INI SAMA DENGAN WEB APP YANG AKTIF DI GOOGLE SCRIPT MU ---
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWn72Yym-NRx2B0uduS684tK1e9Yz4oiNUPYPz5PZqcGWYRhrrDlnuvpGnQmsJvWu-/exec';
     
     var ktjJemaat = "", namaJemaat = "Jemaat";
@@ -84,7 +85,12 @@
         return;
       }
       document.getElementById('lblIdentitas').innerHTML = '<strong>' + namaJemaat + '</strong> (' + ktjJemaat + ')';
-      ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      
+      try {
+        var AudioContext = window.AudioContext || window.webkitAudioContext;
+        ctxAudio = new AudioContext();
+      } catch (e) {}
+      
       await nyalakanKameraBebasZoom();
       await muatModelAi();
     };
@@ -104,7 +110,11 @@
 
     async function muatModelAi() {
       try {
-        await Promise.all([ faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL), faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL), faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL) ]);
+        await Promise.all([ 
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL), 
+          faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL), 
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL) 
+        ]);
         aiSiap = true;
         document.getElementById('statusAi').innerText = '✅ Kamera Siap! Silakan mulai.';
         document.getElementById('statusAi').style.color = '#34D399';
@@ -114,7 +124,7 @@
     }
 
     function mulaiPerekaman() {
-      if (ctxAudio.state === 'suspended') ctxAudio.resume();
+      if (ctxAudio && ctxAudio.state === 'suspended') ctxAudio.resume();
       document.getElementById('btnMulai').style.display = 'none';
       document.getElementById('btnTukar').style.display = 'none';
       document.getElementById('areaInstruksi').style.display = 'flex';
@@ -123,6 +133,7 @@
     }
 
     function bunyiBip(freq) {
+      if (!ctxAudio) return;
       try {
         var osc = ctxAudio.createOscillator(), gain = ctxAudio.createGain();
         osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
@@ -178,7 +189,10 @@
         ctx.clearRect(0, 0, cv.width, cv.height);
 
         try {
-          var deteksi = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 })).withFaceLandmarks(true).withFaceDescriptors();
+          // PERBAIKAN: withFaceLandmarks() tanpa 'true'
+          var deteksi = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }))
+                                     .withFaceLandmarks()
+                                     .withFaceDescriptors();
           var resized = faceapi.resizeResults(deteksi, dims);
 
           if (modeRegistrasiAktif) {
@@ -192,36 +206,30 @@
             var rKuning = R + 25;
             var rHijau = R;
 
-            // ==============================================================
-            // SOLUSI ANTI-CRASH: Pakai garis solid hitam sebagai pengganti Shadow
-            // Dijamin 100% sangat ringan untuk HP mana pun dan sangat menyala
-            // ==============================================================
             ctx.lineWidth = 16;
-            ctx.strokeStyle = 'rgba(0,0,0,0.8)'; // Outline Hitam luar
+            ctx.strokeStyle = 'rgba(0,0,0,0.8)'; 
             ctx.beginPath(); ctx.arc(cx, cy, rKuning, 0, Math.PI * 2); ctx.stroke();
             
             ctx.lineWidth = 20;
-            ctx.strokeStyle = 'rgba(0,0,0,0.8)'; // Outline Hitam dalam
+            ctx.strokeStyle = 'rgba(0,0,0,0.8)'; 
             ctx.beginPath(); ctx.arc(cx, cy, rHijau, 0, Math.PI * 2); ctx.stroke();
 
-            // 1. BAR KUNING
             ctx.lineWidth = 10;
             for (var i = 0; i < 5; i++) {
               ctx.beginPath();
               ctx.arc(cx, cy, rKuning, (i * 72 - 85) * Math.PI / 180, ((i + 1) * 72 - 95) * Math.PI / 180);
-              ctx.strokeStyle = (i < stepFaceId) ? '#FACC15' : 'rgba(255, 255, 255, 0.6)'; // Kuning atau Putih
+              ctx.strokeStyle = (i < stepFaceId) ? '#FACC15' : 'rgba(255, 255, 255, 0.6)';
               ctx.stroke();
             }
 
-            // 2. BAR HIJAU
             ctx.lineWidth = 14;
             ctx.beginPath(); ctx.arc(cx, cy, rHijau, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)'; // Rel abu-abu
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
             ctx.stroke();
             
             if (persenTahan > 0) {
               ctx.beginPath(); ctx.arc(cx, cy, rHijau, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * persenTahan));
-              ctx.strokeStyle = '#10B981'; // Bar hijau melingkar
+              ctx.strokeStyle = '#10B981'; 
               ctx.stroke();
             }
 
