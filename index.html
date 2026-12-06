@@ -26,6 +26,10 @@
     .btn-tukar { position: absolute; top: 120px; right: 20px; background: rgba(30, 41, 59, 0.95); border: 2px solid #3B82F6; color: white; padding: 10px 15px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; z-index: 90; }
     
     .result-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0B1120; z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 30px; text-align: center; }
+    .btn-aksi-hasil { margin-top: 16px; padding: 14px 22px; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; text-decoration: none; border: none; display: none; width: 100%; max-width: 320px; text-align: center; }
+    .btn-kembali-sukses { background: #059669; color: #FFFFFF; border: 2px solid #34D399; }
+    .btn-coba-ulang { background: #CA9E2B; color: #FFFFFF; }
+    .btn-kembali-biasa { background: #1E293B; color: #E2E8F0; border: 1px solid #475569; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -54,7 +58,10 @@
   <div class="result-screen" id="layarHasil">
     <div style="font-size: 60px; margin-bottom: 20px;" id="ikonHasil">⏳</div>
     <h2 style="color: white; margin: 0 0 10px;" id="judulHasil">Menyimpan Data...</h2>
-    <p style="color: #94A3B8; font-size: 14px;" id="pesanHasil">Sedang mengenkripsi dan mengirim data ke server...</p>
+    <p style="color: #94A3B8; font-size: 14px; max-width: 340px; line-height: 1.5;" id="pesanHasil">Sedang mengenkripsi dan mengirim data ke server...</p>
+    <a id="btnKembaliOtomatis" href="#" class="btn-aksi-hasil btn-kembali-sukses">🪪 Buka Kartu KTJ Sekarang</a>
+    <button id="btnKirimUlang" class="btn-aksi-hasil btn-coba-ulang" onclick="prosesSelesaiDanKirim()">🔄 Coba Kirim Ulang</button>
+    <a id="btnKembaliGagal" href="#" class="btn-aksi-hasil btn-kembali-biasa">⬅️ Kembali ke Portal Jemaat</a>
   </div>
 
   <script>
@@ -62,15 +69,39 @@
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
     
-    var ktjJemaat = "", namaJemaat = "Jemaat";
+    var ktjJemaat = "", namaJemaat = "Jemaat", tokenKembali = "", portalTujuan = APP_SCRIPT_URL;
     var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
     var dataVektorSementara = [], waktuTahanPosisi = 0, arahTolehPertama = 0;
-    var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false; 
+    var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false;
+
+    function buatUrlKembaliKePortal() {
+      var sep = (portalTujuan.indexOf('?') === -1) ? '?' : '&';
+      if (tokenKembali) {
+        return portalTujuan + sep + 'autologin=' + encodeURIComponent(tokenKembali);
+      }
+      return portalTujuan + sep + 'face_done=1';
+    }
+
+    function matikanKamera() {
+      try {
+        if (streamKamera) {
+          streamKamera.getTracks().forEach(function(t) { t.stop(); });
+          streamKamera = null;
+        }
+      } catch (e) {}
+    }
 
     window.onload = async function() {
       var urlParams = new URLSearchParams(window.location.search);
       ktjJemaat = urlParams.get('ktj') || "";
       namaJemaat = urlParams.get('nama') || "Jemaat";
+      tokenKembali = urlParams.get('token') || "";
+      var rawReturnUrl = urlParams.get('returnUrl') || "";
+      if (rawReturnUrl.indexOf('https://script.google.com/macros/s/') === 0) {
+        portalTujuan = rawReturnUrl;
+      } else {
+        portalTujuan = APP_SCRIPT_URL;
+      }
 
       if (!ktjJemaat) {
         document.getElementById('lblIdentitas').innerHTML = '<span style="color:#F87171;">Akses Ilegal! Buka via Portal.</span>';
@@ -86,7 +117,7 @@
 
     async function nyalakanKameraBebasZoom() {
       var video = document.getElementById('videoCam');
-      if (streamKamera) streamKamera.getTracks().forEach(t => t.stop());
+      matikanKamera();
       try {
         streamKamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arahKamera, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         video.srcObject = streamKamera;
@@ -110,7 +141,7 @@
 
     function mulaiPerekaman() {
       if (ctxAudio.state === 'suspended') ctxAudio.resume();
-      document.getElementById('panelAtas').style.display = 'none'; // Sembunyikan panel atas agar fokus ke wajah
+      document.getElementById('panelAtas').style.display = 'none';
       document.getElementById('btnMulai').style.display = 'none';
       document.getElementById('btnTukar').style.display = 'none';
       document.getElementById('areaInstruksi').style.display = 'flex';
@@ -137,23 +168,66 @@
 
     async function prosesSelesaiDanKirim() {
       modeRegistrasiAktif = false;
+      aiSiap = false;
       document.getElementById('cvOverlay').getContext('2d').clearRect(0,0,9999,9999);
       document.getElementById('panelBawah').style.display = 'none';
       document.getElementById('layarHasil').style.display = 'flex';
+      document.getElementById('ikonHasil').innerText = '⏳';
+      document.getElementById('judulHasil').innerText = 'Menyimpan Data...';
+      document.getElementById('judulHasil').style.color = '#FFFFFF';
+      document.getElementById('pesanHasil').innerText = 'Sedang mengenkripsi dan mengirim data wajah ke server gereja...';
+      document.getElementById('btnKembaliOtomatis').style.display = 'none';
+      document.getElementById('btnKirimUlang').style.display = 'none';
+      document.getElementById('btnKembaliGagal').style.display = 'none';
+
+      var urlKembali = buatUrlKembaliKePortal();
+      var urlPostServer = (portalTujuan.slice(-5) === '/exec') ? portalTujuan : APP_SCRIPT_URL;
 
       try {
-        var vektorString = enkripsiString(JSON.stringify(dataVektorSementara.map(d => Array.from(d))));
-        var req = await fetch(APP_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ ktj: ktjJemaat, vektor: vektorString }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }});
+        var vektorString = enkripsiString(JSON.stringify(dataVektorSementara.map(function(d) { return Array.from(d); })));
+        var req = await fetch(urlPostServer, {
+          method: 'POST',
+          body: JSON.stringify({ ktj: ktjJemaat, vektor: vektorString }),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+        });
         var res = await req.json();
         if (res.status === 'sukses') {
+          matikanKamera();
           document.getElementById('ikonHasil').innerText = '✅';
-          document.getElementById('judulHasil').innerText = 'Pendaftaran Selesai!';
+          document.getElementById('judulHasil').innerText = 'Pendaftaran Wajah Selesai!';
           document.getElementById('judulHasil').style.color = '#34D399';
-        } else throw new Error();
+
+          var btnOtomatis = document.getElementById('btnKembaliOtomatis');
+          btnOtomatis.href = urlKembali;
+          btnOtomatis.style.display = 'inline-block';
+
+          var sisaDetik = 2;
+          document.getElementById('pesanHasil').innerText =
+            'Data Face ID Anda tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
+
+          var timer = setInterval(function() {
+            sisaDetik--;
+            if (sisaDetik > 0) {
+              document.getElementById('pesanHasil').innerText =
+                'Data Face ID Anda tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
+            } else {
+              clearInterval(timer);
+              document.getElementById('pesanHasil').innerText = 'Membuka Portal KTJ Anda...';
+              window.location.replace(urlKembali);
+            }
+          }, 1000);
+        } else {
+          throw new Error(res.pesan || 'Server menolak data.');
+        }
       } catch (e) {
         document.getElementById('ikonHasil').innerText = '❌';
-        document.getElementById('judulHasil').innerText = 'Gagal Mengirim';
+        document.getElementById('judulHasil').innerText = 'Gagal Mengirim Data';
         document.getElementById('judulHasil').style.color = '#F87171';
+        document.getElementById('pesanHasil').innerText = 'Koneksi terganggu. Tekan tombol di bawah untuk mengirim ulang tanpa perlu memindai wajah lagi.';
+        document.getElementById('btnKirimUlang').style.display = 'inline-block';
+        var btnBalik = document.getElementById('btnKembaliGagal');
+        btnBalik.href = urlKembali;
+        btnBalik.style.display = 'inline-block';
       }
     }
 
@@ -173,16 +247,14 @@
         var ctx = cv.getContext('2d');
         ctx.clearRect(0, 0, cv.width, cv.height);
 
-        // UI DIGAMBAR DULUAN AGAR TIDAK PERNAH HILANG WALAUPUN HP LEMOT!
         if (modeRegistrasiAktif) {
           var cx = cv.width / 2;
           var cy = cv.height / 2 - (cv.height * 0.05); 
-          var R = Math.min(cv.width, cv.height) * 0.40; // LINGKARAN DIPERBESAR
+          var R = Math.min(cv.width, cv.height) * 0.40;
           
           var durasiTahan = Math.max(0, now - waktuTahanPosisi);
-          var persenTahan = Math.min(1, durasiTahan / 800); // WAKTU TAHAN DIPERCEPAT JADI 0.8 DETIK
+          var persenTahan = Math.min(1, durasiTahan / 800);
 
-          // 1. LATAR HITAM (TIRUAN ANDROID FACE UNLOCK)
           ctx.fillStyle = 'rgba(0, 0, 0, 0.90)'; 
           ctx.fillRect(0, 0, cv.width, cv.height);
           ctx.globalCompositeOperation = 'destination-out';
@@ -193,7 +265,6 @@
           var rKuning = R + 15;
           var rHijau = R;
 
-          // 2. BAR KUNING
           ctx.lineWidth = 10;
           for (var i = 0; i < 5; i++) {
             ctx.beginPath();
@@ -202,7 +273,6 @@
             ctx.stroke();
           }
 
-          // 3. BAR HIJAU
           ctx.lineWidth = 14;
           ctx.beginPath(); ctx.arc(cx, cy, rHijau, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.stroke();
@@ -216,7 +286,6 @@
 
           var liveHint = 'Mencari wajah...', warnaHint = '#FACC15';
 
-          // PROSES AI (Menggunakan versi ringan agar HP kentang tidak crash)
           try {
             var deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 })).withFaceLandmarks(true).withFaceDescriptor();
 
@@ -226,7 +295,6 @@
               var rasioSenyum = Math.abs(lms[54].x - lms[48].x) / box.width; 
               var lolosSyarat = false;
 
-              // TOLERANSI DIPERLEBAR AGAR JAUH LEBIH MUDAH & RESPONSIF
               if (stepFaceId === 0) {
                 if (relX > 0.35 && relX < 0.65 && relY > 0.35 && relY < 0.65) { lolosSyarat = true; liveHint = '✅ Tahan...'; }
               } else if (stepFaceId === 1) {
@@ -246,9 +314,9 @@
                   dataVektorSementara.push(deteksi.descriptor); stepFaceId++; waktuTahanPosisi = performance.now(); bunyiBip(800 + stepFaceId * 100); 
                   if (stepFaceId >= 5) prosesSelesaiDanKirim();
                 }
-              } else { waktuTahanPosisi = now; } // Reset kalau posisi lepas
+              } else { waktuTahanPosisi = now; }
             } else { liveHint = 'Wajah tidak terbaca jelas'; warnaHint = '#F87171'; waktuTahanPosisi = now; }
-          } catch (e) { waktuTahanPosisi = now; } // Cegah crash jika HP berat
+          } catch (e) { waktuTahanPosisi = now; }
           
           document.getElementById('teksLiveHint').innerText = liveHint;
           document.getElementById('teksLiveHint').style.color = warnaHint;
