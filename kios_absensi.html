@@ -4,12 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Kios Absensi Face ID - GBI Tebing Tinggi</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
   <style>
+    * { box-sizing: border-box; }
     body { margin: 0; background: #0F172A; color: white; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-direction: column; align-items: center; height: 100vh; overflow: hidden; }
-    .header { width: 100%; padding: 20px; background: #1E293B; text-align: center; font-size: 24px; font-weight: 800; border-bottom: 4px solid #059669; z-index: 10; }
-    .kamera-container { position: relative; margin-top: 40px; border: 8px solid #334155; border-radius: 16px; overflow: hidden; width: 90vw; max-width: 640px; height: 60vh; max-height: 480px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; }
+    .header { width: 100%; padding: 16px 20px; background: #1E293B; border-bottom: 4px solid #059669; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .header-title { font-size: 22px; font-weight: 800; letter-spacing: 0.4px; }
+    .btn-kunci-kios { background: #334155; color: #E2E8F0; border: 1px solid #475569; padding: 8px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-kunci-kios:hover { background: #475569; }
+    .kamera-container { position: relative; margin-top: 32px; border: 8px solid #334155; border-radius: 16px; overflow: hidden; width: 90vw; max-width: 640px; height: 60vh; max-height: 480px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; }
     video#videoCam, canvas#cvOverlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
     canvas#cvOverlay { z-index: 5; pointer-events: none; }
     .mirror { transform: scaleX(-1); }
@@ -19,16 +23,42 @@
     .kartu-berhasil h2 { margin: 0 0 10px 0; font-size: 32px; color: white; }
     .kartu-berhasil p { margin: 0; font-size: 18px; color: #D1FAE5; }
     @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+    .overlay-kios { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.97); z-index: 200; display: none; justify-content: center; align-items: center; padding: 20px; }
+    .card-kios { background: #1E293B; border: 2px solid #334155; border-top: 5px solid #10B981; border-radius: 18px; max-width: 420px; width: 100%; padding: 28px 24px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
+    .input-kios { width: 100%; padding: 13px 15px; font-size: 16px; text-align: center; letter-spacing: 2px; font-weight: 700; border-radius: 10px; border: 2px solid #475569; background: #0F172A; color: #FFFFFF; margin: 14px 0 12px; font-family: inherit; outline: none; }
+    .input-kios:focus { border-color: #34D399; }
+    .btn-aktifkan { width: 100%; background: #059669; color: #FFFFFF; border: 2px solid #34D399; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .btn-aktifkan:disabled { opacity: 0.55; cursor: not-allowed; }
+    .err-kios { display: none; margin-top: 12px; padding: 11px 12px; border-radius: 8px; background: rgba(220, 38, 38, 0.18); border: 1px solid #F87171; color: #FECACA; font-size: 12.5px; line-height: 1.45; text-align: left; }
   </style>
 </head>
 <body>
 
-  <div class="header">KIOS ABSENSI GEREJA</div>
+  <div class="overlay-kios" id="overlayKiosKey">
+    <div class="card-kios">
+      <div style="font-size: 46px; margin-bottom: 8px;">🔐</div>
+      <h2 style="margin: 0 0 8px; font-size: 20px; color: #F8FAFC;">Aktivasi Kios Absensi Gereja</h2>
+      <p style="margin: 0; font-size: 13px; color: #CBD5E1; line-height: 1.5;">
+        Masukkan <strong>Kode Rahasia Kios</strong> dari Admin Gereja (Menu 12 di Google Sheets). Kode ini cukup dimasukkan <strong>1 kali saja</strong> di perangkat Kios ini.
+      </p>
+      <input type="password" id="inputKiosKey" class="input-kios" placeholder="Masukkan Kode Rahasia Kios..." autocomplete="off" onkeydown="if(event.key==='Enter') aktifkanDenganKodeKios()">
+      <button id="btnAktifkanKios" class="btn-aktifkan" onclick="aktifkanDenganKodeKios()">🔓 Aktifkan &amp; Sinkronkan Kios</button>
+      <div id="pesanKiosKey" class="err-kios"></div>
+    </div>
+  </div>
+
+  <div class="header">
+    <div style="width: 120px;"></div>
+    <div class="header-title">KIOS ABSENSI GEREJA</div>
+    <button class="btn-kunci-kios" onclick="resetKodeKios()">🔒 Kunci / Ganti Kode</button>
+  </div>
+
   <div class="kamera-container">
     <video id="videoCam" autoplay muted playsinline class="mirror"></video>
     <canvas id="cvOverlay"></canvas>
   </div>
-  <div id="statusTeks">⏳ Mengunduh AI & Menyinkronkan Database Gereja...</div>
+  <div id="statusTeks">⏳ Menyiapkan sistem Kios Absensi...</div>
 
   <div class="kartu-berhasil" id="panelBerhasil">
     <h2 id="namaJemaatLabel">NAMA JEMAAT</h2>
@@ -40,8 +70,10 @@
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
-    
-    var faceMatcher = null, mesinAktif = false, terakhirAbsen = 0, isProcessingAI = false; 
+    var STORAGE_KIOS_KEY = 'GBI_KIOS_SECRET_KEY';
+
+    var faceMatcher = null, mesinAktif = false, terakhirAbsen = 0, isProcessingAI = false;
+    var modelSudahDimuat = false, kameraSudahAktif = false;
 
     function dekripsiString(teksBase64) {
       try {
@@ -49,21 +81,125 @@
         var out = [];
         for (var i = 0; i < teksXor.length; i++) out.push(String.fromCharCode(teksXor.charCodeAt(i) ^ KUNCI_RAHASIA.charCodeAt(i % KUNCI_RAHASIA.length)));
         return out.join('');
-      } catch (e) { return "[]"; }
+      } catch (e) { return '[]'; }
+    }
+
+    function bacaKodeKiosTersimpan() {
+      try { return (localStorage.getItem(STORAGE_KIOS_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function simpanKodeKios(kode) {
+      try { localStorage.setItem(STORAGE_KIOS_KEY, kode); } catch (e) {}
+    }
+
+    function hapusKodeKios() {
+      try { localStorage.removeItem(STORAGE_KIOS_KEY); } catch (e) {}
+    }
+
+    function tampilkanLayarKodeKios(pesanError) {
+      mesinAktif = false;
+      document.getElementById('overlayKiosKey').style.display = 'flex';
+      var errEl = document.getElementById('pesanKiosKey');
+      if (pesanError) {
+        errEl.textContent = pesanError;
+        errEl.style.display = 'block';
+      } else {
+        errEl.style.display = 'none';
+      }
+      var inp = document.getElementById('inputKiosKey');
+      inp.value = '';
+      inp.focus();
+    }
+
+    function resetKodeKios() {
+      hapusKodeKios();
+      faceMatcher = null;
+      tampilkanLayarKodeKios('Perangkat Kios dikunci. Masukkan Kode Rahasia Kios untuk mengaktifkan kembali.');
+    }
+
+    async function aktifkanDenganKodeKios() {
+      var inp = document.getElementById('inputKiosKey');
+      var kode = (inp.value || '').trim();
+      if (!kode) {
+        tampilkanLayarKodeKios('⚠️ Harap masukkan Kode Rahasia Kios terlebih dahulu.');
+        return;
+      }
+      await inisialisasiKios(kode, true);
     }
 
     window.onload = async function() {
+      var kodeTersimpan = bacaKodeKiosTersimpan();
+      if (!kodeTersimpan) {
+        tampilkanLayarKodeKios('');
+        return;
+      }
+      await inisialisasiKios(kodeTersimpan, false);
+    };
+
+    async function inisialisasiKios(kiosKey, dariForm) {
       var status = document.getElementById('statusTeks');
+      var btnAktif = document.getElementById('btnAktifkanKios');
+      var errEl = document.getElementById('pesanKiosKey');
+
+      if (dariForm) {
+        btnAktif.disabled = true;
+        btnAktif.textContent = '⏳ Memeriksa Kode Kios...';
+        errEl.style.display = 'none';
+      }
+
       try {
-        var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-        document.getElementById('videoCam').srcObject = stream;
+        status.textContent = '⏳ Memverifikasi perangkat Kios & mengambil data wajah...';
+        status.style.color = '#FACC15';
 
-        await Promise.all([ faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL), faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL), faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL) ]);
-        status.innerText = "⏳ Mengambil data wajah dari Google Sheets...";
+        var response = await fetch(APP_SCRIPT_URL + '?action=ambil_data_wajah&kios_key=' + encodeURIComponent(kiosKey));
+        var hasil = await response.json();
 
-        var response = await fetch(APP_SCRIPT_URL + "?action=ambil_data_wajah");
-        var dataJemaat = await response.json();
-        if (dataJemaat.length === 0) { status.innerText = "⚠️ Belum ada jemaat yang terdaftar di database."; return; }
+        if (!hasil || hasil.status !== 'sukses') {
+          if (dariForm) {
+            btnAktif.disabled = false;
+            btnAktif.textContent = '🔓 Aktifkan & Sinkronkan Kios';
+          }
+          if (hasil && hasil.kode === 'DITOLAK') {
+            hapusKodeKios();
+          }
+          tampilkanLayarKodeKios((hasil && hasil.pesan) ? hasil.pesan : '❌ Kode Rahasia Kios ditolak server.');
+          return;
+        }
+
+        // Kode sah! Simpan di perangkat ini agar tidak perlu ketik ulang setiap minggu
+        simpanKodeKios(kiosKey);
+        document.getElementById('overlayKiosKey').style.display = 'none';
+        if (dariForm) {
+          btnAktif.disabled = false;
+          btnAktif.textContent = '🔓 Aktifkan & Sinkronkan Kios';
+        }
+
+        if (!kameraSudahAktif) {
+          status.textContent = '⏳ Menyalakan kamera Kios...';
+          var stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          document.getElementById('videoCam').srcObject = stream;
+          kameraSudahAktif = true;
+        }
+
+        if (!modelSudahDimuat) {
+          status.textContent = '⏳ Mengunduh AI Pengenal Wajah...';
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
+            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+          ]);
+          modelSudahDimuat = true;
+        }
+
+        var dataJemaat = Array.isArray(hasil.data) ? hasil.data : [];
+        if (dataJemaat.length === 0) {
+          status.textContent = '⚠️ Kios terhubung, namun belum ada jemaat yang mendaftarkan Face ID.';
+          status.style.color = '#FACC15';
+          return;
+        }
 
         var labeledDescriptors = [];
         for (var i = 0; i < dataJemaat.length; i++) {
@@ -72,29 +208,35 @@
             try {
               var arrayVektor = (typeof j.vektor === 'string') ? JSON.parse(dekripsiString(j.vektor)) : j.vektor;
               if (arrayVektor && arrayVektor.length > 0) {
-                  var descriptors = arrayVektor.map(function(v) { return new Float32Array(v); });
-                  labeledDescriptors.push(new faceapi.LabeledFaceDescriptors(j.nama + "|" + j.ktj, descriptors));
+                var descriptors = arrayVektor.map(function(v) { return new Float32Array(v); });
+                labeledDescriptors.push(new faceapi.LabeledFaceDescriptors(j.nama + '|' + j.ktj, descriptors));
               }
             } catch (e) {}
           }
         }
 
         if (labeledDescriptors.length > 0) {
-          // PERBAIKAN 1: Toleransi dinaikkan jadi 0.55 agar lebih pemaaf (bisa lepas/pakai kacamata)
+          // Toleransi 0.55 agar pemaaf untuk perubahan kacamata/pencahayaan
           faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.55);
-          status.innerText = "✅ Sistem Siap! Silakan berdiri di depan kamera.";
-          status.style.color = "#34D399";
+          status.textContent = '✅ Sistem Siap (' + labeledDescriptors.length + ' Jemaat)! Silakan berdiri di depan kamera.';
+          status.style.color = '#34D399';
           mesinAktif = true;
           requestAnimationFrame(loopPemindaian);
         } else {
-          status.innerText = "⚠️ Database terbaca tapi gembok wajah gagal dibuka.";
-          status.style.color = "#FACC15";
+          status.textContent = '⚠️ Database terbaca tapi data vektor wajah gagal dibuka.';
+          status.style.color = '#FACC15';
         }
       } catch (err) {
-        status.innerText = "❌ Terjadi Kesalahan: " + err.message;
-        status.style.color = "#F87171";
+        if (dariForm) {
+          btnAktif.disabled = false;
+          btnAktif.textContent = '🔓 Aktifkan & Sinkronkan Kios';
+          tampilkanLayarKodeKios('❌ Gagal terhubung ke server gereja: ' + err.message);
+        } else {
+          status.textContent = '❌ Terjadi Kesalahan: ' + err.message;
+          status.style.color = '#F87171';
+        }
       }
-    };
+    }
 
     async function loopPemindaian() {
       if (!mesinAktif) return;
@@ -103,14 +245,16 @@
 
       var video = document.getElementById('videoCam');
       var cv = document.getElementById('cvOverlay');
-      
+
       if (video.readyState >= 2 && video.videoWidth > 0) {
         var dims = { width: video.videoWidth, height: video.videoHeight };
         if (cv.width !== dims.width || cv.height !== dims.height) { cv.width = dims.width; cv.height = dims.height; }
 
         try {
-          // PERBAIKAN 2: Dibuat lebih sensitif (0.40) agar mengenali dari jarak yang sedikit lebih jauh
-          var deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.40 })).withFaceLandmarks(true).withFaceDescriptor();
+          var deteksi = await faceapi
+            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.40 }))
+            .withFaceLandmarks(true)
+            .withFaceDescriptor();
           var ctx = cv.getContext('2d');
           ctx.clearRect(0, 0, cv.width, cv.height);
 
@@ -118,21 +262,21 @@
             var resized = faceapi.resizeResults(deteksi, dims);
             var hasilCocok = faceMatcher.findBestMatch(deteksi.descriptor);
             var now = performance.now();
-            
-            if (now - terakhirAbsen > 4000) { 
+
+            if (now - terakhirAbsen > 4000) {
               if (hasilCocok.label !== 'unknown') {
                 terakhirAbsen = now;
                 var pisah = hasilCocok.label.split('|');
-                document.getElementById('namaJemaatLabel').innerText = pisah[0];
-                document.getElementById('ktjLabel').innerText = pisah[1];
+                document.getElementById('namaJemaatLabel').textContent = pisah[0];
+                document.getElementById('ktjLabel').textContent = pisah[1];
                 var panel = document.getElementById('panelBerhasil');
                 panel.style.display = 'block';
-                
+
                 var drawBoxSukses = new faceapi.draw.DrawBox(resized.detection.box, { label: pisah[0], boxColor: '#10B981', lineWidth: 4 });
                 drawBoxSukses.draw(cv);
                 setTimeout(function() { panel.style.display = 'none'; }, 3500);
               } else {
-                var drawBoxGagal = new faceapi.draw.DrawBox(resized.detection.box, { label: "Tidak Dikenali", boxColor: '#EF4444', lineWidth: 4 });
+                var drawBoxGagal = new faceapi.draw.DrawBox(resized.detection.box, { label: 'Tidak Dikenali', boxColor: '#EF4444', lineWidth: 4 });
                 drawBoxGagal.draw(cv);
               }
             }
@@ -140,7 +284,7 @@
         } catch (e) {}
       }
       isProcessingAI = false;
-      requestAnimationFrame(loopPemindaian); 
+      requestAnimationFrame(loopPemindaian);
     }
   </script>
 </body>
