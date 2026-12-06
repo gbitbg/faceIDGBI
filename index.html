@@ -60,7 +60,9 @@
   <script>
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
-    var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
+    
+    // TAUTAN INI AKAN MENJADI TUJUAN KEMBALI SETELAH SELESAI
+    var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWn72Yym-NRx2B0uduS684tK1e9Yz4oiNUPYPz5PZqcGWYRhrrDlnuvpGnQmsJvWu-/exec';
     
     var ktjJemaat = "", namaJemaat = "Jemaat";
     var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
@@ -110,7 +112,7 @@
 
     function mulaiPerekaman() {
       if (ctxAudio.state === 'suspended') ctxAudio.resume();
-      document.getElementById('panelAtas').style.display = 'none'; // Sembunyikan panel atas agar fokus ke wajah
+      document.getElementById('panelAtas').style.display = 'none'; 
       document.getElementById('btnMulai').style.display = 'none';
       document.getElementById('btnTukar').style.display = 'none';
       document.getElementById('areaInstruksi').style.display = 'flex';
@@ -145,10 +147,18 @@
         var vektorString = enkripsiString(JSON.stringify(dataVektorSementara.map(d => Array.from(d))));
         var req = await fetch(APP_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ ktj: ktjJemaat, vektor: vektorString }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }});
         var res = await req.json();
+        
         if (res.status === 'sukses') {
           document.getElementById('ikonHasil').innerText = '✅';
           document.getElementById('judulHasil').innerText = 'Pendaftaran Selesai!';
           document.getElementById('judulHasil').style.color = '#34D399';
+          document.getElementById('pesanHasil').innerText = 'Kembali ke Portal Kartu secara otomatis...';
+          
+          // PERINTAH REDIRECT KEMBALI KE GOOGLE APPS SCRIPT
+          setTimeout(function() {
+            window.location.href = APP_SCRIPT_URL;
+          }, 2000);
+          
         } else throw new Error();
       } catch (e) {
         document.getElementById('ikonHasil').innerText = '❌';
@@ -173,16 +183,14 @@
         var ctx = cv.getContext('2d');
         ctx.clearRect(0, 0, cv.width, cv.height);
 
-        // UI DIGAMBAR DULUAN AGAR TIDAK PERNAH HILANG WALAUPUN HP LEMOT!
         if (modeRegistrasiAktif) {
           var cx = cv.width / 2;
           var cy = cv.height / 2 - (cv.height * 0.05); 
-          var R = Math.min(cv.width, cv.height) * 0.40; // LINGKARAN DIPERBESAR
+          var R = Math.min(cv.width, cv.height) * 0.40; 
           
           var durasiTahan = Math.max(0, now - waktuTahanPosisi);
-          var persenTahan = Math.min(1, durasiTahan / 800); // WAKTU TAHAN DIPERCEPAT JADI 0.8 DETIK
+          var persenTahan = Math.min(1, durasiTahan / 800); 
 
-          // 1. LATAR HITAM (TIRUAN ANDROID FACE UNLOCK)
           ctx.fillStyle = 'rgba(0, 0, 0, 0.90)'; 
           ctx.fillRect(0, 0, cv.width, cv.height);
           ctx.globalCompositeOperation = 'destination-out';
@@ -193,7 +201,6 @@
           var rKuning = R + 15;
           var rHijau = R;
 
-          // 2. BAR KUNING
           ctx.lineWidth = 10;
           for (var i = 0; i < 5; i++) {
             ctx.beginPath();
@@ -202,7 +209,6 @@
             ctx.stroke();
           }
 
-          // 3. BAR HIJAU
           ctx.lineWidth = 14;
           ctx.beginPath(); ctx.arc(cx, cy, rHijau, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.stroke();
@@ -216,9 +222,8 @@
 
           var liveHint = 'Mencari wajah...', warnaHint = '#FACC15';
 
-          // PROSES AI (Menggunakan versi ringan agar HP kentang tidak crash)
           try {
-            var deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 })).withFaceLandmarks(true).withFaceDescriptor();
+            var deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 })).withFaceLandmarks().withFaceDescriptor();
 
             if (deteksi) {
               var box = deteksi.detection.box, lms = deteksi.landmarks.positions;
@@ -226,7 +231,6 @@
               var rasioSenyum = Math.abs(lms[54].x - lms[48].x) / box.width; 
               var lolosSyarat = false;
 
-              // TOLERANSI DIPERLEBAR AGAR JAUH LEBIH MUDAH & RESPONSIF
               if (stepFaceId === 0) {
                 if (relX > 0.35 && relX < 0.65 && relY > 0.35 && relY < 0.65) { lolosSyarat = true; liveHint = '✅ Tahan...'; }
               } else if (stepFaceId === 1) {
@@ -246,9 +250,9 @@
                   dataVektorSementara.push(deteksi.descriptor); stepFaceId++; waktuTahanPosisi = performance.now(); bunyiBip(800 + stepFaceId * 100); 
                   if (stepFaceId >= 5) prosesSelesaiDanKirim();
                 }
-              } else { waktuTahanPosisi = now; } // Reset kalau posisi lepas
+              } else { waktuTahanPosisi = now; } 
             } else { liveHint = 'Wajah tidak terbaca jelas'; warnaHint = '#F87171'; waktuTahanPosisi = now; }
-          } catch (e) { waktuTahanPosisi = now; } // Cegah crash jika HP berat
+          } catch (e) { waktuTahanPosisi = now; } 
           
           document.getElementById('teksLiveHint').innerText = liveHint;
           document.getElementById('teksLiveHint').style.color = warnaHint;
