@@ -295,13 +295,13 @@
     function ambilFotoLiveDariVideo(video) {
       try {
         if (!video || !video.videoWidth || !video.videoHeight) return '';
-        var targetW = Math.min(480, video.videoWidth);
+        var targetW = Math.min(640, video.videoWidth);
         var targetH = Math.round((video.videoHeight / video.videoWidth) * targetW);
         var c = document.createElement('canvas');
         c.width = targetW;
         c.height = targetH;
         c.getContext('2d').drawImage(video, 0, 0, targetW, targetH);
-        return c.toDataURL('image/jpeg', 0.84);
+        return c.toDataURL('image/jpeg', 0.85);
       } catch (e) {
         return '';
       }
@@ -450,6 +450,19 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
         var res = await req.json();
+        if (res && res.status === 'sukses' && res.versiServer !== 'V2_BIOMETRIK') {
+          matikanKamera();
+          document.getElementById('ikonHasil').textContent = '⚠️';
+          document.getElementById('judulHasil').textContent = 'Server Apps Script Masih Versi Lama!';
+          document.getElementById('judulHasil').style.color = '#FACC15';
+          document.getElementById('pesanHasil').textContent =
+            'Data tersimpan TANPA verifikasi server Gemini karena Web App Apps Script belum di-update ke Versi Baru. Admin: buka Apps Script → Deploy → Kelola deployment → klik ikon pensil (JANGAN buat Deployment Baru!) → pilih "Versi baru" → Deploy.';
+          var btnBalikStale = document.getElementById('btnKembaliGagal');
+          btnBalikStale.href = urlKembali;
+          btnBalikStale.textContent = '⬅️ Kembali ke Portal Jemaat';
+          btnBalikStale.style.display = 'inline-block';
+          return;
+        }
         if (res && res.status === 'sukses') {
           matikanKamera();
           document.getElementById('ikonHasil').textContent = '✅';
@@ -460,15 +473,18 @@
           btnOtomatis.href = urlKembali;
           btnOtomatis.style.display = 'inline-block';
 
+          var infoVerif = res.verifServer
+            ? ('Terverifikasi ganda (' + (res.modelAi || 'AI Server') + (res.skorKeyakinan ? (' · ' + res.skorKeyakinan + '%') : '') + ')')
+            : 'Terverifikasi lokal';
           var sisaDetik = 2;
           document.getElementById('pesanHasil').textContent =
-            'Wajah terverifikasi ganda & tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
+            infoVerif + '! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
 
           var timer = setInterval(function() {
             sisaDetik--;
             if (sisaDetik > 0) {
               document.getElementById('pesanHasil').textContent =
-                'Wajah terverifikasi ganda & tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
+                infoVerif + '! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
             } else {
               clearInterval(timer);
               document.getElementById('pesanHasil').textContent = 'Membuka Portal KTJ Anda...';
@@ -477,6 +493,16 @@
           }, 1000);
         } else if (res && (res.kode === 'WAJAH_BEDA' || res.kode === 'WAJAH_RAGU')) {
           tampilkanGagalCocokWajah(res.pesan || 'Verifikasi server mendeteksi wajah berbeda dengan pas foto resmi KTJ.');
+        } else if (res && res.kode === 'AI_SIBUK') {
+          document.getElementById('ikonHasil').textContent = '⏳';
+          document.getElementById('judulHasil').textContent = 'Server Verifikasi AI Sedang Sibuk';
+          document.getElementById('judulHasil').style.color = '#FACC15';
+          document.getElementById('pesanHasil').textContent = res.pesan || 'Server AI sementara sibuk. Tunggu 10 detik lalu tekan tombol Coba Kirim Ulang.';
+          document.getElementById('btnKirimUlang').style.display = 'inline-block';
+          var btnBalikSibuk = document.getElementById('btnKembaliGagal');
+          btnBalikSibuk.href = urlKembali;
+          btnBalikSibuk.textContent = '⬅️ Kembali ke Portal Jemaat';
+          btnBalikSibuk.style.display = 'inline-block';
         } else {
           document.getElementById('ikonHasil').textContent = '❌';
           document.getElementById('judulHasil').textContent = 'Penyimpanan Ditolak Server';
