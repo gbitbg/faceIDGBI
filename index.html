@@ -18,17 +18,25 @@
     canvas#cvOverlay { z-index: 5; pointer-events: none; }
     .mirror { transform: scaleX(-1); }
 
-    .top-panel { position: absolute; top: 20px; left: 20px; right: 20px; z-index: 10; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(51, 65, 85, 0.6); border-radius: 16px; padding: 16px; text-align: center; }
+    .top-panel { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 10; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(51, 65, 85, 0.6); border-radius: 16px; padding: 14px 16px; text-align: center; }
     .status-text { color: #FACC15; font-size: 13px; font-weight: 700; margin-top: 8px; line-height: 1.45; }
+    .ref-preview-box { display: none; align-items: center; justify-content: center; gap: 10px; margin: 10px auto 0; padding: 8px 12px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 12px; max-width: 360px; text-align: left; }
+    .ref-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; border: 2px solid #38BDF8; flex-shrink: 0; background: #0F172A; }
+    .ref-meta-wrap { min-width: 0; flex: 1; }
+    .ref-meta-title { font-size: 11px; font-weight: 700; color: #38BDF8; text-transform: uppercase; letter-spacing: 0.4px; }
+    .ref-meta-sub { font-size: 12px; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 
     .bottom-panel { position: absolute; bottom: 40px; left: 20px; right: 20px; z-index: 10; text-align: center; display: flex; flex-direction: column; gap: 12px; }
     .instruction-text { background: transparent; color: #FDE68A; font-size: 22px; font-weight: 800; padding: 12px; text-shadow: 0 2px 8px rgba(0,0,0,1); }
     .live-hint { color: #FACC15; font-size: 15px; font-weight: 700; background: rgba(0, 0, 0, 0.8); padding: 8px 16px; border-radius: 20px; display: inline-block; margin: 0 auto; }
     
     #btnMulai { background: #059669; color: white; border: 2px solid #34D399; padding: 16px; font-size: 18px; font-weight: 800; border-radius: 14px; width: 100%; cursor: pointer; display: none; box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4); z-index: 50; }
-    .btn-tukar { position: absolute; top: 126px; right: 20px; background: rgba(30, 41, 59, 0.95); border: 2px solid #3B82F6; color: white; padding: 10px 15px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; z-index: 90; }
+    .btn-tukar { position: absolute; top: 184px; right: 16px; background: rgba(30, 41, 59, 0.95); border: 2px solid #3B82F6; color: white; padding: 10px 15px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; z-index: 90; }
     
-    .result-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0B1120; z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 28px; text-align: center; }
+    .result-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0B1120; z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; overflow-y: auto; }
+    .detail-verif { display: none; margin-top: 12px; padding: 12px 14px; background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; border-radius: 12px; width: 100%; max-width: 390px; text-align: left; font-size: 12px; color: #CBD5E1; line-height: 1.5; }
+    .detail-verif-line { margin-bottom: 4px; word-break: break-word; }
+    .detail-verif-line:last-child { margin-bottom: 0; }
     .btn-aksi-hasil { margin-top: 14px; padding: 14px 22px; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; text-decoration: none; border: none; display: none; width: 100%; max-width: 330px; text-align: center; }
     .btn-kembali-sukses { background: #059669; color: #FFFFFF; border: 2px solid #34D399; }
     .btn-coba-ulang { background: #CA9E2B; color: #FFFFFF; }
@@ -48,6 +56,13 @@
     <strong style="color: #38BDF8; font-size: 16px;">REGISTRASI FACE ID</strong>
     <div style="color: white; font-size: 14px; margin-top: 4px;" id="lblIdentitas">Memuat data...</div>
     <div class="status-text" id="statusAi">⏳ Mengunduh AI &amp; menyiapkan kamera...</div>
+    <div class="ref-preview-box" id="boxRefPreview">
+      <img id="imgRefPreview" class="ref-thumb" alt="Pas foto resmi KTJ">
+      <div class="ref-meta-wrap">
+        <div class="ref-meta-title">Pas Foto KTJ Pembanding</div>
+        <div class="ref-meta-sub" id="lblInfoFotoRef">Memuat info foto...</div>
+      </div>
+    </div>
   </div>
 
   <div class="bottom-panel" id="panelBawah">
@@ -59,9 +74,10 @@
   </div>
 
   <div class="result-screen" id="layarHasil">
-    <div style="font-size: 60px; margin-bottom: 18px;" id="ikonHasil">⏳</div>
+    <div style="font-size: 60px; margin-bottom: 14px;" id="ikonHasil">⏳</div>
     <h2 style="color: white; margin: 0 0 10px; font-size: 21px;" id="judulHasil">Memverifikasi Wajah...</h2>
-    <p style="color: #CBD5E1; font-size: 14px; max-width: 350px; line-height: 1.55; margin: 0 0 6px;" id="pesanHasil">Sedang mencocokkan wajah dengan pas foto resmi kartu Anda...</p>
+    <p style="color: #CBD5E1; font-size: 14px; max-width: 370px; line-height: 1.55; margin: 0 0 6px;" id="pesanHasil">Sedang mencocokkan wajah dengan pas foto resmi kartu Anda...</p>
+    <div id="detailVerif" class="detail-verif"></div>
     <a id="btnKembaliOtomatis" href="#" class="btn-aksi-hasil btn-kembali-sukses">🪪 Buka Kartu KTJ Sekarang</a>
     <button id="btnPindaiUlang" class="btn-aksi-hasil btn-coba-ulang" onclick="ulangiPemindaianWajah()">🔄 Pindai Ulang Wajah</button>
     <button id="btnKirimUlang" class="btn-aksi-hasil btn-coba-ulang" onclick="kirimVektorKeServer()">🔄 Coba Kirim Ulang</button>
@@ -72,13 +88,14 @@
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
-    var BATAS_PREFILTER_DEPAN = 0.64; // Saringan awal pose menghadap depan (Lurus & Senyum); keputusan akurat dilakukan Lapisan 2 Gemini Vision di server
+    var BATAS_PREFILTER_DEPAN = 0.58; // Saringan awal pose menghadap depan (Lurus & Senyum); keputusan final dikunci ganda dengan Lapisan 2 Gemini Vision forensik di server
     var MIN_LEBAR_WAJAH_REF = 42;     // Tolak foto referensi yang wajahnya terlalu kecil/buram
     var MAKS_COBA_COCOK = 3;
 
     var ktjJemaat = '', namaJemaat = 'Jemaat', tokenKembali = '', portalTujuan = APP_SCRIPT_URL;
     var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
     var dataVektorSementara = [], fotoLiveSementara = '', skorLokalTerakhir = 99, waktuTahanPosisi = 0, arahTolehPertama = 0;
+    var infoFotoRefAktif = { barisSheet: '', namaFileFoto: '', idFotoSingkat: '' };
     var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false;
     var descriptorFotoResmi = null, jumlahGagalCocok = 0;
 
@@ -109,6 +126,33 @@
       document.getElementById('btnPindaiUlang').style.display = 'none';
       document.getElementById('btnKirimUlang').style.display = 'none';
       document.getElementById('btnKembaliGagal').style.display = 'none';
+      var detEl = document.getElementById('detailVerif');
+      if (detEl) {
+        detEl.textContent = '';
+        detEl.style.display = 'none';
+      }
+    }
+
+    function tampilkanDetailVerif(barisDaftar) {
+      var detEl = document.getElementById('detailVerif');
+      if (!detEl) return;
+      detEl.textContent = '';
+      var valid = (barisDaftar || []).filter(function(item) { return item && item.nilai; });
+      if (!valid.length) {
+        detEl.style.display = 'none';
+        return;
+      }
+      for (var i = 0; i < valid.length; i++) {
+        var row = document.createElement('div');
+        row.className = 'detail-verif-line';
+        var lbl = document.createElement('strong');
+        lbl.style.color = '#93C5FD';
+        lbl.textContent = valid[i].label + ': ';
+        row.appendChild(lbl);
+        row.appendChild(document.createTextNode(valid[i].nilai));
+        detEl.appendChild(row);
+      }
+      detEl.style.display = 'block';
     }
 
     function tampilkanLayarBlokir(ikon, judul, warnaJudul, pesan, pakaiTokenKembali) {
@@ -243,6 +287,25 @@
           return;
         }
 
+        // Tampilkan thumbnail pas foto KTJ pembanding + info baris & file agar langsung transparan
+        infoFotoRefAktif = {
+          barisSheet: json.barisSheet || '',
+          namaFileFoto: json.namaFileFoto || '',
+          idFotoSingkat: json.idFotoSingkat || ''
+        };
+        var imgPrevEl = document.getElementById('imgRefPreview');
+        var lblPrevEl = document.getElementById('lblInfoFotoRef');
+        var boxPrevEl = document.getElementById('boxRefPreview');
+        if (imgPrevEl && lblPrevEl && boxPrevEl) {
+          imgPrevEl.src = json.foto;
+          var potonganInfo = [];
+          if (infoFotoRefAktif.namaFileFoto) potonganInfo.push(infoFotoRefAktif.namaFileFoto);
+          if (infoFotoRefAktif.barisSheet) potonganInfo.push('Baris ' + infoFotoRefAktif.barisSheet);
+          if (infoFotoRefAktif.idFotoSingkat) potonganInfo.push('…' + infoFotoRefAktif.idFotoSingkat);
+          lblPrevEl.textContent = potonganInfo.length ? potonganInfo.join(' · ') : 'Pas foto resmi database KTJ';
+          boxPrevEl.style.display = 'flex';
+        }
+
         stEl.textContent = '⏳ Membaca struktur wajah pas foto resmi KTJ...';
         var imgRef = await muatGambarDariDataUri(json.foto);
         var semuaRef = await faceapi
@@ -292,16 +355,37 @@
       }
     }
 
-    function ambilFotoLiveDariVideo(video) {
+    function ambilFotoLiveDariVideo(video, detBox) {
       try {
         if (!video || !video.videoWidth || !video.videoHeight) return '';
-        var targetW = Math.min(640, video.videoWidth);
-        var targetH = Math.round((video.videoHeight / video.videoWidth) * targetW);
+        var vw = video.videoWidth;
+        var vh = video.videoHeight;
         var c = document.createElement('canvas');
+        var ctx = c.getContext('2d');
+
+        // Jika kotak wajah tersedia, potong (crop) potret close-up tajam 640x640 agar AI server melihat detail mata/alis/hidung/bibir sejernih pas foto
+        if (detBox && detBox.width > 20 && detBox.height > 20) {
+          var cx = detBox.x + (detBox.width / 2);
+          var cy = detBox.y + (detBox.height / 2) - (detBox.height * 0.08);
+          var sisi = Math.min(Math.min(vw, vh), Math.max(detBox.width, detBox.height) * 2.15);
+          sisi = Math.max(sisi, Math.min(vw, vh, 240));
+          var sx = Math.max(0, Math.min(vw - sisi, Math.round(cx - sisi / 2)));
+          var sy = Math.max(0, Math.min(vh - sisi, Math.round(cy - sisi / 2)));
+          var sw = Math.min(vw - sx, Math.round(sisi));
+          var sh = Math.min(vh - sy, Math.round(sisi));
+          var outSize = Math.min(640, Math.max(sw, 360));
+          c.width = outSize;
+          c.height = outSize;
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outSize, outSize);
+          return c.toDataURL('image/jpeg', 0.90);
+        }
+
+        var targetW = Math.min(640, vw);
+        var targetH = Math.round((vh / vw) * targetW);
         c.width = targetW;
         c.height = targetH;
-        c.getContext('2d').drawImage(video, 0, 0, targetW, targetH);
-        return c.toDataURL('image/jpeg', 0.85);
+        ctx.drawImage(video, 0, 0, targetW, targetH);
+        return c.toDataURL('image/jpeg', 0.88);
       } catch (e) {
         return '';
       }
@@ -372,7 +456,31 @@
       };
     }
 
-    function tampilkanGagalCocokWajah(pesanKhusus) {
+    function susunBarisDiagnostik(resObj) {
+      var r = resObj || {};
+      var namaFile = r.namaFileFoto || infoFotoRefAktif.namaFileFoto || '';
+      var barisSh = r.barisSheet || infoFotoRefAktif.barisSheet || '';
+      var idSingkat = r.idFotoSingkat || infoFotoRefAktif.idFotoSingkat || '';
+      var labelFoto = [];
+      if (namaFile) labelFoto.push(namaFile);
+      if (barisSh) labelFoto.push('Baris ' + barisSh);
+      if (idSingkat) labelFoto.push('…' + idSingkat);
+
+      var skorL1 = (typeof r.skorLokal === 'number' && !isNaN(r.skorLokal))
+        ? r.skorLokal.toFixed(2)
+        : (skorLokalTerakhir < 90 ? skorLokalTerakhir.toFixed(2) : '');
+
+      var baris = [];
+      if (labelFoto.length) baris.push({ label: 'Foto KTJ', nilai: labelFoto.join(' · ') });
+      if (skorL1) baris.push({ label: 'Jarak L1 (Lokal)', nilai: skorL1 + ' (batas <= ' + BATAS_PREFILTER_DEPAN.toFixed(2) + ')' });
+      if (r.modelAi) baris.push({ label: 'AI Server (L2)', nilai: r.modelAi + (r.skorKeyakinan ? (' · ' + r.skorKeyakinan + '%') : '') });
+      if (r.deskripsiGambar1) baris.push({ label: 'Terbaca di Foto KTJ', nilai: r.deskripsiGambar1 });
+      if (r.deskripsiGambar2) baris.push({ label: 'Terbaca di Kamera', nilai: r.deskripsiGambar2 });
+      if (r.alasanAi) baris.push({ label: 'Alasan AI', nilai: r.alasanAi });
+      return baris;
+    }
+
+    function tampilkanGagalCocokWajah(pesanKhusus, resObj) {
       jumlahGagalCocok++;
       sembunyikanSemuaTombolHasil();
       document.getElementById('layarHasil').style.display = 'flex';
@@ -398,6 +506,7 @@
           'Wajah di kamera tidak cocok dengan pas foto resmi KTJ. Jika pas foto di kartu Anda sudah terlalu lama/jauh, silakan kembali ke Portal Jemaat untuk memperbarui pas foto, atau hubungi Admin Gereja.';
         btnBalik.textContent = '⬅️ Kembali ke Portal Jemaat';
       }
+      tampilkanDetailVerif(susunBarisDiagnostik(resObj));
     }
 
     async function prosesSelesaiDanKirim() {
@@ -417,7 +526,8 @@
       skorLokalTerakhir = Number(hasilBio.jarakDepanTerbaik.toFixed(4));
       if (!hasilBio.cocok) {
         tampilkanGagalCocokWajah(
-          'Wajah di kamera terlalu berbeda dengan pas foto resmi KTJ (L1 · jarak ' + hasilBio.jarakDepanTerbaik.toFixed(2) + '). Pastikan wajah pemilik sah kartu menghadap kamera dengan cahaya terang, atau perbarui pas foto Anda di Portal Jemaat.'
+          'Wajah di kamera terlalu berbeda dengan pas foto resmi KTJ (L1 · jarak ' + hasilBio.jarakDepanTerbaik.toFixed(2) + '). Pastikan wajah pemilik sah kartu menghadap kamera dengan cahaya terang, atau perbarui pas foto Anda di Portal Jemaat.',
+          { skorLokal: skorLokalTerakhir }
         );
         return;
       }
@@ -450,13 +560,13 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
         var res = await req.json();
-        if (res && res.status === 'sukses' && res.versiServer !== 'V2_BIOMETRIK') {
+        if (res && res.status === 'sukses' && res.versiServer !== 'V3_BIOMETRIK') {
           matikanKamera();
           document.getElementById('ikonHasil').textContent = '⚠️';
           document.getElementById('judulHasil').textContent = 'Server Apps Script Masih Versi Lama!';
           document.getElementById('judulHasil').style.color = '#FACC15';
           document.getElementById('pesanHasil').textContent =
-            'Data tersimpan TANPA verifikasi server Gemini karena Web App Apps Script belum di-update ke Versi Baru. Admin: buka Apps Script → Deploy → Kelola deployment → klik ikon pensil (JANGAN buat Deployment Baru!) → pilih "Versi baru" → Deploy.';
+            'Server Apps Script belum di-update ke Versi Baru (V3_BIOMETRIK). Admin: buka Apps Script → Deploy → Kelola deployment → klik ikon pensil (JANGAN buat Deployment Baru!) → pilih "Versi baru" → Deploy.';
           var btnBalikStale = document.getElementById('btnKembaliGagal');
           btnBalikStale.href = urlKembali;
           btnBalikStale.textContent = '⬅️ Kembali ke Portal Jemaat';
@@ -468,6 +578,7 @@
           document.getElementById('ikonHasil').textContent = '✅';
           document.getElementById('judulHasil').textContent = 'Pendaftaran Wajah Selesai!';
           document.getElementById('judulHasil').style.color = '#34D399';
+          tampilkanDetailVerif(susunBarisDiagnostik(res));
 
           var btnOtomatis = document.getElementById('btnKembaliOtomatis');
           btnOtomatis.href = urlKembali;
@@ -476,7 +587,7 @@
           var infoVerif = res.verifServer
             ? ('Terverifikasi ganda (' + (res.modelAi || 'AI Server') + (res.skorKeyakinan ? (' · ' + res.skorKeyakinan + '%') : '') + ')')
             : 'Terverifikasi lokal';
-          var sisaDetik = 2;
+          var sisaDetik = 5;
           document.getElementById('pesanHasil').textContent =
             infoVerif + '! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
 
@@ -492,7 +603,7 @@
             }
           }, 1000);
         } else if (res && (res.kode === 'WAJAH_BEDA' || res.kode === 'WAJAH_RAGU')) {
-          tampilkanGagalCocokWajah(res.pesan || 'Verifikasi server mendeteksi wajah berbeda dengan pas foto resmi KTJ.');
+          tampilkanGagalCocokWajah(res.pesan || 'Verifikasi server mendeteksi wajah berbeda dengan pas foto resmi KTJ.', res);
         } else if (res && res.kode === 'AI_SIBUK') {
           document.getElementById('ikonHasil').textContent = '⏳';
           document.getElementById('judulHasil').textContent = 'Server Verifikasi AI Sedang Sibuk';
@@ -623,7 +734,7 @@
                   }
                   if (detPresisi && detPresisi.descriptor) {
                     if (stepFaceId === 0) {
-                      fotoLiveSementara = ambilFotoLiveDariVideo(video);
+                      fotoLiveSementara = ambilFotoLiveDariVideo(video, detPresisi.detection && detPresisi.detection.box);
                     }
                     dataVektorSementara.push(detPresisi.descriptor);
                     stepFaceId++;
