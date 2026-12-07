@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'none';">
   <title>Registrasi Face ID GBI Tebing Tinggi</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js" crossorigin="anonymous"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: #000; color: #F8FAFC; overflow: hidden; }
@@ -66,7 +69,7 @@
   </div>
 
   <script>
-    var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+    var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
     var BATAS_COCOK_WAJAH = 0.62; // Toleransi ramah untuk perubahan rambut, pencahayaan, dan kacamata
@@ -79,15 +82,16 @@
     var descriptorFotoResmi = null, jumlahGagalCocok = 0;
 
     function ambilUrlServerAktif() {
-      return (portalTujuan.slice(-5) === '/exec') ? portalTujuan : APP_SCRIPT_URL;
+      // Selalu terkunci ke endpoint resmi GBI (mencegah Open Redirect / pencurian token lewat returnUrl palsu)
+      return APP_SCRIPT_URL;
     }
 
     function buatUrlKembaliKePortal() {
-      var sep = (portalTujuan.indexOf('?') === -1) ? '?' : '&';
+      var sep = (APP_SCRIPT_URL.indexOf('?') === -1) ? '?' : '&';
       if (tokenKembali) {
-        return portalTujuan + sep + 'autologin=' + encodeURIComponent(tokenKembali);
+        return APP_SCRIPT_URL + sep + 'autologin=' + encodeURIComponent(tokenKembali);
       }
-      return portalTujuan + sep + 'face_done=1';
+      return APP_SCRIPT_URL + sep + 'face_done=1';
     }
 
     function matikanKamera() {
@@ -119,7 +123,7 @@
       document.getElementById('judulHasil').style.color = warnaJudul;
       document.getElementById('pesanHasil').textContent = pesan;
       var btnBalik = document.getElementById('btnKembaliGagal');
-      btnBalik.href = pakaiTokenKembali ? buatUrlKembaliKePortal() : portalTujuan;
+      btnBalik.href = pakaiTokenKembali ? buatUrlKembaliKePortal() : APP_SCRIPT_URL;
       btnBalik.textContent = '⬅️ Kembali ke Portal Jemaat';
       btnBalik.style.display = 'inline-block';
       document.getElementById('layarHasil').style.display = 'flex';
@@ -127,15 +131,17 @@
 
     window.onload = async function() {
       var urlParams = new URLSearchParams(window.location.search);
-      ktjJemaat = (urlParams.get('ktj') || '').trim().toUpperCase();
-      namaJemaat = (urlParams.get('nama') || 'Jemaat').trim();
-      tokenKembali = (urlParams.get('token') || '').trim();
-      var rawReturnUrl = (urlParams.get('returnUrl') || '').trim();
-      if (rawReturnUrl.indexOf('https://script.google.com/macros/s/') === 0) {
-        portalTujuan = rawReturnUrl;
-      } else {
-        portalTujuan = APP_SCRIPT_URL;
-      }
+      ktjJemaat = (urlParams.get('ktj') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').substring(0, 32);
+      namaJemaat = (urlParams.get('nama') || 'Jemaat').trim().substring(0, 100) || 'Jemaat';
+      tokenKembali = (urlParams.get('token') || '').trim().replace(/[^A-Za-z0-9_-]/g, '').substring(0, 80);
+      portalTujuan = APP_SCRIPT_URL;
+
+      // Bersihkan token & identitas dari address bar serta riwayat browser segera setelah dibaca
+      try {
+        if (window.location.search && window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (eHist) {}
 
       if (!ktjJemaat || !tokenKembali) {
         tampilkanLayarBlokir(
