@@ -72,17 +72,13 @@
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
-    var BATAS_DEPAN_MAKS = 0.50;    // Pose lurus ke depan (Step 0) wajib cocok ketat
-    var BATAS_TERBAIK_MAKS = 0.48;  // Jarak terbaik di antara 5 pose wajib <= 0.48
-    var BATAS_MEDIAN_MAKS = 0.52;   // Nilai tengah (median) dari 5 pose wajib <= 0.52
-    var BATAS_POSE_INDIVIDU = 0.53; // Minimal 3 dari 5 pose harus <= 0.53
-    var MIN_POSE_COCOK = 3;
-    var MIN_LEBAR_WAJAH_REF = 42;   // Tolak foto referensi yang wajahnya terlalu kecil/buram
+    var BATAS_PREFILTER_DEPAN = 0.64; // Saringan awal pose menghadap depan (Lurus & Senyum); keputusan akurat dilakukan Lapisan 2 Gemini Vision di server
+    var MIN_LEBAR_WAJAH_REF = 42;     // Tolak foto referensi yang wajahnya terlalu kecil/buram
     var MAKS_COBA_COCOK = 3;
 
     var ktjJemaat = '', namaJemaat = 'Jemaat', tokenKembali = '', portalTujuan = APP_SCRIPT_URL;
     var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
-    var dataVektorSementara = [], fotoLiveSementara = '', waktuTahanPosisi = 0, arahTolehPertama = 0;
+    var dataVektorSementara = [], fotoLiveSementara = '', skorLokalTerakhir = 99, waktuTahanPosisi = 0, arahTolehPertama = 0;
     var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false;
     var descriptorFotoResmi = null, jumlahGagalCocok = 0;
 
@@ -359,29 +355,20 @@
 
     function evaluasiKecocokanBiometrik() {
       if (!descriptorFotoResmi || !dataVektorSementara.length) {
-        return { cocok: false, jarakDepan: 99, jarakTerbaik: 99, jarakMedian: 99, jumlahLolos: 0 };
+        return { cocok: false, jarakLurus: 99, jarakSenyum: 99, jarakDepanTerbaik: 99 };
       }
-      var daftarJarak = [];
-      for (var i = 0; i < dataVektorSementara.length; i++) {
-        daftarJarak.push(faceapi.euclideanDistance(descriptorFotoResmi, dataVektorSementara[i]));
-      }
-      var jarakDepan = daftarJarak[0];
-      var urut = daftarJarak.slice().sort(function(a, b) { return a - b; });
-      var jarakTerbaik = urut[0];
-      var jarakMedian = urut[Math.floor(urut.length / 2)];
-      var jumlahLolos = daftarJarak.filter(function(d) { return d <= BATAS_POSE_INDIVIDU; }).length;
-      var cocok = (
-        jarakDepan <= BATAS_DEPAN_MAKS &&
-        jarakTerbaik <= BATAS_TERBAIK_MAKS &&
-        jarakMedian <= BATAS_MEDIAN_MAKS &&
-        jumlahLolos >= MIN_POSE_COCOK
-      );
+      // Hanya bandingkan pose MENGHADAP DEPAN (Step 0 lurus netral & Step 4 lurus tersenyum) terhadap pas foto KTJ.
+      // Pose menoleh kiri/kanan/tunduk (Step 1-3) adalah uji hidup & data 3D kios, sehingga tidak boleh menghukum pemilik asli.
+      var jarakLurus = faceapi.euclideanDistance(descriptorFotoResmi, dataVektorSementara[0]);
+      var jarakSenyum = (dataVektorSementara.length >= 5)
+        ? faceapi.euclideanDistance(descriptorFotoResmi, dataVektorSementara[4])
+        : jarakLurus;
+      var jarakDepanTerbaik = Math.min(jarakLurus, jarakSenyum);
       return {
-        cocok: cocok,
-        jarakDepan: jarakDepan,
-        jarakTerbaik: jarakTerbaik,
-        jarakMedian: jarakMedian,
-        jumlahLolos: jumlahLolos
+        cocok: (jarakDepanTerbaik <= BATAS_PREFILTER_DEPAN),
+        jarakLurus: jarakLurus,
+        jarakSenyum: jarakSenyum,
+        jarakDepanTerbaik: jarakDepanTerbaik
       };
     }
 
@@ -424,11 +411,14 @@
       document.getElementById('ikonHasil').textContent = '🔍';
       document.getElementById('judulHasil').textContent = 'Mencocokkan dengan Pas Foto KTJ...';
       document.getElementById('judulHasil').style.color = '#FFFFFF';
-      document.getElementById('pesanHasil').textContent = 'Memeriksa struktur wajah di 5 sudut pemindaian terhadap pas foto resmi kartu Anda...';
+      document.getElementById('pesanHasil').textContent = 'Memeriksa kecocokan awal wajah terhadap pas foto resmi kartu Anda...';
 
       var hasilBio = evaluasiKecocokanBiometrik();
+      skorLokalTerakhir = Number(hasilBio.jarakDepanTerbaik.toFixed(4));
       if (!hasilBio.cocok) {
-        tampilkanGagalCocokWajah('');
+        tampilkanGagalCocokWajah(
+          'Wajah di kamera terlalu berbeda dengan pas foto resmi KTJ (L1 · jarak ' + hasilBio.jarakDepanTerbaik.toFixed(2) + '). Pastikan wajah pemilik sah kartu menghadap kamera dengan cahaya terang, atau perbarui pas foto Anda di Portal Jemaat.'
+        );
         return;
       }
 
@@ -454,7 +444,8 @@
             ktj: ktjJemaat,
             token: tokenKembali,
             vektor: vektorString,
-            fotoLive: fotoLiveSementara
+            fotoLive: fotoLiveSementara,
+            skorLokal: skorLokalTerakhir
           }),
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
