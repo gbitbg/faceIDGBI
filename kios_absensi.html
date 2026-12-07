@@ -950,9 +950,10 @@
         <label class="field-label" for="pilihModeWajahAwal">Mode Deteksi Kamera (Bisa Diubah Kapan Saja)</label>
         <select id="pilihModeWajahAwal" class="text-input" style="height:42px; cursor:pointer;" onchange="gantiModeWajah(this.value)">
           <option value="1">👤 1 Orang (Paling Cepat &amp; Stabil)</option>
-          <option value="2">👥 Maks. 2 Orang (Berpasangan)</option>
           <option value="3">👥 Maks. 3 Orang (Keluarga)</option>
           <option value="5">👨‍👩‍👧‍👦 Maks. 5 Orang (Rombongan)</option>
+          <option value="10">🏟️ Maks. 10 Orang (Acara Ramai)</option>
+          <option value="0">🌐 Otomatis (Semua di Kamera)</option>
         </select>
       </div>
       <button id="btnAktifkanKios" class="btn-submit" onclick="aktifkanDenganKodeKios()">Aktifkan &amp; Sinkronkan Kios</button>
@@ -1064,9 +1065,10 @@
           <div class="camera-actions">
             <select id="pilihModeWajah" class="session-select" style="height:36px;" aria-label="Pilih Jumlah Maksimal Wajah di Kamera" onchange="gantiModeWajah(this.value)">
               <option value="1">👤 1 Orang (Cepat)</option>
-              <option value="2">👥 Maks. 2 Orang</option>
               <option value="3">👥 Maks. 3 Orang (Keluarga)</option>
               <option value="5">👨‍👩‍👧‍👦 Maks. 5 Orang (Rombongan)</option>
+              <option value="10">🏟️ Maks. 10 Orang (Acara Ramai)</option>
+              <option value="0">🌐 Otomatis (Semua di Kamera)</option>
             </select>
             <button id="btnGantiKamera" class="btn-ghost-sm" onclick="gantiArahKamera()">📷 Ganti Kamera</button>
           </div>
@@ -1727,7 +1729,14 @@
       if (ev.key === 'Escape') tutupModalManual();
     });
 
-    var maksWajahAktif = 1;
+    var maksWajahAktif = 1; // 0 = Otomatis (semua wajah jelas di kamera)
+    var MODE_WAJAH_VALID = [0, 1, 3, 5, 10];
+
+    function normalisasiModeWajah(nilai) {
+      var n = parseInt(nilai, 10);
+      if (n === 2) return 3; // migrasi halus jika perangkat sebelumnya memilih 2
+      return (MODE_WAJAH_VALID.indexOf(n) !== -1) ? n : 1;
+    }
 
     function perbaruiTampilanModeWajah() {
       var vf = document.getElementById('viewfinderGuide');
@@ -1736,28 +1745,37 @@
       var selUtama = document.getElementById('pilihModeWajah');
       var selAwal = document.getElementById('pilihModeWajahAwal');
       var strVal = String(maksWajahAktif);
+      var modeRamai = (maksWajahAktif !== 1);
 
       if (selUtama && selUtama.value !== strVal) selUtama.value = strVal;
       if (selAwal && selAwal.value !== strVal) selAwal.value = strVal;
-      if (vf) vf.classList.toggle('wide', maksWajahAktif > 1);
+      if (vf) vf.classList.toggle('wide', modeRamai);
       if (badge) {
-        badge.classList.toggle('is-multi', maksWajahAktif > 1);
-        badge.textContent = (maksWajahAktif === 1)
-          ? '👤 Mode 1 Orang'
-          : (maksWajahAktif === 5 ? '👨‍👩‍👧‍👦 Maks. 5 Orang' : ('👥 Maks. ' + maksWajahAktif + ' Orang'));
+        badge.classList.toggle('is-multi', modeRamai);
+        if (maksWajahAktif === 1) badge.textContent = '👤 Mode 1 Orang';
+        else if (maksWajahAktif === 0) badge.textContent = '🌐 Otomatis (Semua)';
+        else if (maksWajahAktif === 10) badge.textContent = '🏟️ Maks. 10 Orang';
+        else if (maksWajahAktif === 5) badge.textContent = '👨‍👩‍👧‍👦 Maks. 5 Orang';
+        else badge.textContent = '👥 Maks. ' + maksWajahAktif + ' Orang';
       }
       if (hint) {
-        hint.textContent = (maksWajahAktif === 1)
-          ? 'Mode 1 orang — berdiri di depan kamera agar terdeteksi cepat & akurat.'
-          : ('Mode Multi-Wajah aktif (maks. ' + maksWajahAktif + ' orang sekaligus) — keluarga bisa masuk bersamaan.');
+        if (maksWajahAktif === 1) {
+          hint.textContent = 'Mode 1 orang — berdiri di depan kamera agar terdeteksi cepat & akurat.';
+        } else if (maksWajahAktif === 0) {
+          hint.textContent = 'Mode Otomatis aktif — mendeteksi semua wajah jelas di kamera sekaligus (disarankan Laptop/PC).';
+        } else if (maksWajahAktif === 10) {
+          hint.textContent = 'Mode Acara Ramai aktif (maks. 10 orang sekaligus) — disarankan Laptop/PC & cahaya terang.';
+        } else {
+          hint.textContent = 'Mode Multi-Wajah aktif (maks. ' + maksWajahAktif + ' orang sekaligus) — keluarga bisa masuk bersamaan.';
+        }
       }
     }
 
     function muatModeWajahTersimpan() {
       var saved = 1;
       try {
-        var raw = parseInt(localStorage.getItem('GBI_KIOS_MODE_WAJAH') || '1', 10);
-        if (raw === 1 || raw === 2 || raw === 3 || raw === 5) saved = raw;
+        var raw = localStorage.getItem('GBI_KIOS_MODE_WAJAH');
+        if (raw !== null && raw !== '') saved = normalisasiModeWajah(raw);
       } catch (e) {}
       maksWajahAktif = saved;
       perbaruiTampilanModeWajah();
@@ -1766,8 +1784,7 @@
     function gantiModeWajah(nilaiBaru) {
       var sel = document.getElementById('pilihModeWajah');
       var sumber = (nilaiBaru !== undefined && nilaiBaru !== null) ? nilaiBaru : ((sel && sel.value) || '1');
-      var val = parseInt(sumber, 10);
-      if (val !== 1 && val !== 2 && val !== 3 && val !== 5) val = 1;
+      var val = normalisasiModeWajah(sumber);
       maksWajahAktif = val;
       try { localStorage.setItem('GBI_KIOS_MODE_WAJAH', String(val)); } catch (e) {}
       perbaruiTampilanModeWajah();
@@ -1783,7 +1800,10 @@
       banner.className = 'welcome-banner tone-success show';
       document.getElementById('welcomeIcon').textContent = '✓';
       document.getElementById('welcomeGreeting').textContent = 'Shalom, ' + itemsBaru.length + ' Jemaat Terverifikasi!';
-      document.getElementById('namaJemaatLabel').textContent = itemsBaru.map(function(x) { return x.nama; }).join(', ');
+      var ringkasanNama = (itemsBaru.length <= 3)
+        ? itemsBaru.map(function(x) { return x.nama; }).join(', ')
+        : (itemsBaru.slice(0, 3).map(function(x) { return x.nama; }).join(', ') + ' +' + (itemsBaru.length - 3) + ' lainnya');
+      document.getElementById('namaJemaatLabel').textContent = ringkasanNama;
       document.getElementById('ktjLabel').textContent = 'Semua kehadiran tercatat otomatis (Face ID Multi-Wajah)';
       document.getElementById('welcomeTime').textContent = itemsBaru[0].waktu + ' WIB';
 
@@ -2036,18 +2056,21 @@
               .withFaceDescriptor();
             if (satu) daftarDeteksi = [satu];
           } else {
-            var ukuranInput = (maksWajahAktif >= 3) ? 512 : 416;
+            var modeSangatRamai = (maksWajahAktif === 0 || maksWajahAktif >= 10);
+            var ukuranInput = modeSangatRamai ? 608 : 512;
             var semua = await faceapi
               .detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: ukuranInput, scoreThreshold: 0.44 }))
               .withFaceLandmarks(true)
               .withFaceDescriptors();
-            var minLebarWajah = Math.max(48, vw * 0.06);
+            var minLebarWajah = modeSangatRamai ? Math.max(38, vw * 0.042) : Math.max(48, vw * 0.06);
             daftarDeteksi = (semua || [])
               .filter(function(d) { return d && d.detection && d.detection.box.width >= minLebarWajah; })
               .sort(function(a, b) {
                 return (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height);
-              })
-              .slice(0, maksWajahAktif);
+              });
+            if (maksWajahAktif > 0) {
+              daftarDeteksi = daftarDeteksi.slice(0, maksWajahAktif);
+            }
           }
 
           var ctx = cv.getContext('2d');
