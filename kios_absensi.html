@@ -569,6 +569,11 @@
     }
 
     .btn-ghost-sm:hover { background: var(--surface-subtle); }
+    .btn-ghost-sm.is-active {
+      background: var(--gbi-gold-soft);
+      border-color: #E7CE8A;
+      color: #855F09;
+    }
 
     .attendance-list {
       list-style: none;
@@ -1070,7 +1075,11 @@
               <option value="10">🏟️ Maks. 10 Orang (Acara Ramai)</option>
               <option value="0">🌐 Otomatis (Semua di Kamera)</option>
             </select>
-            <button id="btnGantiKamera" class="btn-ghost-sm" onclick="gantiArahKamera()">📷 Ganti Kamera</button>
+            <select id="pilihKamera" class="session-select" style="height:36px; max-width:210px;" aria-label="Pilih Perangkat Kamera" onchange="pilihKameraDariDropdown(this.value)">
+              <option value="">📷 Kamera Default</option>
+            </select>
+            <button id="btnGantiKamera" class="btn-ghost-sm" onclick="gantiArahKamera()" title="Pindah ke Kamera Berikutnya">🔄</button>
+            <button id="btnCermin" class="btn-ghost-sm is-active" onclick="toggleCerminKamera()" title="Balik Cermin Kiri-Kanan">⇄</button>
           </div>
         </div>
       </div>
@@ -1128,6 +1137,12 @@
     var kameraSudahAktif = false;
     var currentStream = null;
     var facingModeAktif = 'user';
+    var daftarKameraTersedia = [];
+    var deviceIdAktif = '';
+    var cerminAktif = true;
+    var cerminManualOverride = false;
+    var tabSyncId = 'TAB_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+    var syncChannel = null;
     var suaraAktif = true;
     var audioCtx = null;
 
@@ -1240,10 +1255,30 @@
       } catch (e) {}
     }
 
-    // ===== STORAGE LOKAL PER TANGGAL & SESI =====
+    // ===== STORAGE LOKAL PER TANGGAL & SESI + SINKRON ANTAR JENDELA =====
     function ambilKunciStorageHadir() {
       var sesi = document.getElementById('pilihSesi').value;
       return 'GBI_ABSENSI_LOG_' + ambilTanggalWibKey() + '_' + sesi;
+    }
+
+    function gabungkanDaftarHadir(daftarUtama, daftarTambahan) {
+      var hasil = [];
+      var indeksByKey = {};
+      function masukkan(item) {
+        if (!item || !item.idKey) return;
+        if (Object.prototype.hasOwnProperty.call(indeksByKey, item.idKey)) {
+          var existing = hasil[indeksByKey[item.idKey]];
+          if (existing.syncStatus !== 'synced' && item.syncStatus === 'synced') {
+            existing.syncStatus = 'synced';
+          }
+          return;
+        }
+        indeksByKey[item.idKey] = hasil.length;
+        hasil.push(item);
+      }
+      (daftarUtama || []).forEach(masukkan);
+      (daftarTambahan || []).forEach(masukkan);
+      return hasil;
     }
 
     function muatDaftarHadirLokal() {
@@ -1259,10 +1294,96 @@
       renderDaftarHadir();
     }
 
-    function simpanDaftarHadirLokal() {
+    function simpanDaftarHadirLokal(timpaLangsung) {
+      var kunci = ambilKunciStorageHadir();
       try {
-        localStorage.setItem(ambilKunciStorageHadir(), JSON.stringify(daftarHadir));
+        if (!timpaLangsung) {
+          var rawLama = localStorage.getItem(kunci);
+          if (rawLama) {
+            var dataLama = JSON.parse(rawLama);
+            if (Array.isArray(dataLama) && dataLama.length > 0) {
+              daftarHadir = gabungkanDaftarHadir(daftarHadir, dataLama);
+            }
+          }
+        }
+        localStorage.setItem(kunci, JSON.stringify(daftarHadir));
       } catch (e) {}
+    }
+
+    function siarkanSyncAntarJendela(tipe, itemsBaru) {
+      try {
+        if (!syncChannel) return;
+        syncChannel.postMessage({
+          type: tipe,
+          storageKey: ambilKunciStorageHadir(),
+          sumberTabId: tabSyncId,
+          items: itemsBaru || []
+        });
+      } catch (e) {}
+    }
+
+    function terapkanSyncDariJendelaLain(pesan) {
+      if (!pesan || pesan.sumberTabId === tabSyncId) return;
+      if (pesan.storageKey !== ambilKunciStorageHadir()) return;
+
+      if (pesan.type === 'RESET_SESI') {
+        daftarHadir = [];
+        cooldownPerOrang = {};
+        idTerbaruSorot = '';
+        renderDaftarHadir();
+        return;
+      }
+
+      if (pesan.type === 'HADIR_BARU' && Array.isArray(pesan.items) && pesan.items.length > 0) {
+        var now = performance.now();
+        var itemMasuk = [];
+        pesan.items.forEach(function(item) {
+          if (!item || !item.idKey) return;
+          cooldownPerOrang[item.idKey] = now;
+          if (!daftarHadir.some(function(x) { return x.idKey === item.idKey; })) {
+            itemMasuk.push(item);
+          }
+        });
+        if (itemMasuk.length > 0) {
+          daftarHadir = gabungkanDaftarHadir(itemMasuk, daftarHadir);
+          idTerbaruSorot = itemMasuk[0].idKey;
+          renderDaftarHadir();
+        }
+      }
+    }
+
+    function aktifkanSinkronAntarJendela() {
+      try {
+        if (typeof BroadcastChannel !== 'undefined' && !syncChannel) {
+          syncChannel = new BroadcastChannel('GBI_KIOS_ABSENSI_SYNC');
+          syncChannel.onmessage = function(ev) {
+            terapkanSyncDariJendelaLain(ev && ev.data);
+          };
+        }
+      } catch (e) {}
+
+      window.addEventListener('storage', function(ev) {
+        if (!ev || ev.key !== ambilKunciStorageHadir()) return;
+        try {
+          var dataBaru = ev.newValue ? JSON.parse(ev.newValue) : [];
+          if (!Array.isArray(dataBaru)) return;
+          if (dataBaru.length === 0) {
+            daftarHadir = [];
+            cooldownPerOrang = {};
+            idTerbaruSorot = '';
+            renderDaftarHadir();
+            return;
+          }
+          var now = performance.now();
+          dataBaru.forEach(function(item) {
+            if (item && item.idKey && !daftarHadir.some(function(x) { return x.idKey === item.idKey; })) {
+              cooldownPerOrang[item.idKey] = now;
+            }
+          });
+          daftarHadir = gabungkanDaftarHadir(dataBaru, daftarHadir);
+          renderDaftarHadir();
+        } catch (e) {}
+      });
     }
 
     function gantiSesiIbadah() {
@@ -1278,12 +1399,13 @@
       var sesi = document.getElementById('pilihSesi').value;
       var pesanReset = LOG_ABSENSI_URL
         ? 'Kosongkan daftar tampil lokal untuk sesi "' + sesi + '"? (Data yang sudah tersimpan di Google Sheet Log Absensi tidak ikut terhapus.)'
-        : 'Kosongkan daftar hadir sesi "' + sesi + '" di perangkat ini?';
+        : 'Kosongkan daftar hadir sesi "' + sesi + '" di perangkat ini (termasuk semua jendela kios yang terbuka)?';
       if (!confirm(pesanReset)) return;
       daftarHadir = [];
       cooldownPerOrang = {};
       idTerbaruSorot = '';
-      simpanDaftarHadirLokal();
+      simpanDaftarHadirLokal(true);
+      siarkanSyncAntarJendela('RESET_SESI', []);
       renderDaftarHadir();
     }
 
@@ -1373,33 +1495,184 @@
       }
     }
 
-    async function nyalakanKamera(modeArah) {
+    function perbaruiTampilanCermin() {
+      var video = document.getElementById('videoCam');
+      var btn = document.getElementById('btnCermin');
+      if (video) video.classList.toggle('mirror', cerminAktif);
+      if (btn) btn.classList.toggle('is-active', cerminAktif);
+    }
+
+    function toggleCerminKamera() {
+      cerminAktif = !cerminAktif;
+      cerminManualOverride = true;
+      try { sessionStorage.setItem('GBI_KIOS_CERMIN_TAB', cerminAktif ? '1' : '0'); } catch (e) {}
+      perbaruiTampilanCermin();
+    }
+
+    function muatPreferensiCerminTab() {
+      try {
+        var saved = sessionStorage.getItem('GBI_KIOS_CERMIN_TAB');
+        if (saved === '0' || saved === '1') {
+          cerminManualOverride = true;
+          cerminAktif = (saved === '1');
+        }
+      } catch (e) {}
+      perbaruiTampilanCermin();
+    }
+
+    function deteksiCerminOtomatis(stream, labelKamera) {
+      if (cerminManualOverride) {
+        perbaruiTampilanCermin();
+        return;
+      }
+      var facingTrack = '';
+      try {
+        var track = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
+        if (track && typeof track.getSettings === 'function') {
+          facingTrack = (track.getSettings().facingMode || '').toLowerCase();
+        }
+      } catch (e) {}
+      var labelLower = (labelKamera || '').toLowerCase();
+      var kameraBelakang = (facingTrack === 'environment') || /\b(back|rear|belakang|environment)\b/.test(labelLower);
+      cerminAktif = !kameraBelakang;
+      perbaruiTampilanCermin();
+    }
+
+    function rapikanNamaKamera(labelAsli, nomorUrut) {
+      var bersih = (labelAsli || '').trim().replace(/\s*\([0-9a-fA-F]{4}:[0-9a-fA-F]{4}\)\s*$/, '');
+      if (!bersih) return 'Kamera ' + nomorUrut;
+      return bersih.length > 32 ? (bersih.substring(0, 31) + '…') : bersih;
+    }
+
+    async function muatDaftarKamera() {
+      var sel = document.getElementById('pilihKamera');
+      if (!sel || !navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== 'function') return;
+      try {
+        var devices = await navigator.mediaDevices.enumerateDevices();
+        var videoDevices = (devices || []).filter(function(d) { return d && d.kind === 'videoinput'; });
+        daftarKameraTersedia = videoDevices.map(function(d, idx) {
+          return {
+            deviceId: d.deviceId || '',
+            label: rapikanNamaKamera(d.label, idx + 1),
+            labelPenuh: (d.label || '').trim() || ('Kamera ' + (idx + 1))
+          };
+        });
+
+        sel.textContent = '';
+        if (daftarKameraTersedia.length === 0) {
+          var optKosong = document.createElement('option');
+          optKosong.value = '';
+          optKosong.textContent = '📷 Kamera Default';
+          sel.appendChild(optKosong);
+          return;
+        }
+
+        daftarKameraTersedia.forEach(function(cam, idx) {
+          var opt = document.createElement('option');
+          opt.value = cam.deviceId;
+          opt.title = cam.labelPenuh;
+          opt.textContent = '📷 ' + (daftarKameraTersedia.length > 1 ? ((idx + 1) + '. ') : '') + cam.label;
+          sel.appendChild(opt);
+        });
+
+        if (deviceIdAktif && daftarKameraTersedia.some(function(c) { return c.deviceId === deviceIdAktif; })) {
+          sel.value = deviceIdAktif;
+        }
+      } catch (e) {}
+    }
+
+    async function nyalakanKamera(opsi) {
+      var deviceIdTarget = '';
+      var modeArah = facingModeAktif;
+      if (typeof opsi === 'string') {
+        modeArah = opsi || 'user';
+      } else if (opsi && typeof opsi === 'object') {
+        deviceIdTarget = opsi.deviceId || '';
+        modeArah = opsi.facingMode || facingModeAktif;
+      }
+
       if (currentStream) {
         currentStream.getTracks().forEach(function(t) { t.stop(); });
         currentStream = null;
       }
+
+      var videoConstraint = deviceIdTarget
+        ? { deviceId: { exact: deviceIdTarget }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { facingMode: { ideal: modeArah }, width: { ideal: 1280 }, height: { ideal: 720 } };
+
       var video = document.getElementById('videoCam');
       var stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: modeArah }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: videoConstraint,
         audio: false
       });
+
       currentStream = stream;
       video.srcObject = stream;
-      video.classList.toggle('mirror', modeArah === 'user');
       kameraSudahAktif = true;
+
+      var labelAktif = '';
+      try {
+        var track = stream.getVideoTracks && stream.getVideoTracks()[0];
+        if (track) {
+          labelAktif = track.label || '';
+          var settings = (typeof track.getSettings === 'function') ? track.getSettings() : {};
+          if (settings.deviceId) {
+            deviceIdAktif = settings.deviceId;
+            try { sessionStorage.setItem('GBI_KIOS_KAMERA_TAB', deviceIdAktif); } catch (e) {}
+          } else if (deviceIdTarget) {
+            deviceIdAktif = deviceIdTarget;
+          }
+          if (settings.facingMode) facingModeAktif = settings.facingMode;
+        }
+      } catch (e) {}
+
+      deteksiCerminOtomatis(stream, labelAktif);
+      await muatDaftarKamera();
+    }
+
+    async function pilihKameraDariDropdown(deviceIdBaru) {
+      var deviceSebelumnya = deviceIdAktif;
+      try {
+        setStatusHud('Mengganti perangkat kamera...', '');
+        await nyalakanKamera(deviceIdBaru ? { deviceId: deviceIdBaru } : { facingMode: facingModeAktif });
+        if (jumlahFaceIdTerdaftar > 0) {
+          setStatusHud('Kamera Aktif · ' + jumlahFaceIdTerdaftar + ' Wajah Siap', 'ready');
+        } else {
+          setStatusHud('Kamera aktif & siap memindai', 'ready');
+        }
+      } catch (err) {
+        var namaErr = (err && err.name) ? err.name : '';
+        var pesanErr = (namaErr === 'NotReadableError' || namaErr === 'AbortError' || namaErr === 'TrackStartError')
+          ? 'Kamera sedang dipakai jendela lain / USB penuh — pilih kamera lain.'
+          : ('Gagal membuka kamera: ' + ((err && err.message) || namaErr || 'tidak tersedia'));
+        setStatusHud(pesanErr, 'error');
+        var sel = document.getElementById('pilihKamera');
+        if (sel && deviceSebelumnya) sel.value = deviceSebelumnya;
+        if (deviceSebelumnya && deviceSebelumnya !== deviceIdBaru) {
+          try { await nyalakanKamera({ deviceId: deviceSebelumnya }); } catch (e2) {}
+        }
+      }
     }
 
     async function gantiArahKamera() {
+      if (daftarKameraTersedia.length > 1) {
+        var idxSekarang = daftarKameraTersedia.findIndex(function(c) { return c.deviceId === deviceIdAktif; });
+        var berikutnya = daftarKameraTersedia[(idxSekarang + 1) % daftarKameraTersedia.length];
+        if (berikutnya && berikutnya.deviceId) {
+          await pilihKameraDariDropdown(berikutnya.deviceId);
+          return;
+        }
+      }
       facingModeAktif = (facingModeAktif === 'user') ? 'environment' : 'user';
       try {
         setStatusHud('Mengganti arah kamera...', '');
-        await nyalakanKamera(facingModeAktif);
+        await nyalakanKamera({ facingMode: facingModeAktif });
         if (jumlahFaceIdTerdaftar > 0) {
           setStatusHud('Kamera Aktif · ' + jumlahFaceIdTerdaftar + ' Wajah Siap', 'ready');
         }
       } catch (err) {
         facingModeAktif = 'user';
-        setStatusHud('Kamera belakang tidak tersedia di perangkat ini.', 'error');
+        setStatusHud('Kamera kedua tidak tersedia di perangkat ini.', 'error');
       }
     }
 
@@ -1611,6 +1884,7 @@
       daftarHadir.unshift(itemBaru);
       idTerbaruSorot = idKey;
       simpanDaftarHadirLokal();
+      siarkanSyncAntarJendela('HADIR_BARU', [itemBaru]);
       renderDaftarHadir();
       bunyikanChime('new');
       tampilkanWelcomeBanner(itemBaru, false);
@@ -1846,6 +2120,7 @@
 
       if (baruMasuk.length > 0) {
         simpanDaftarHadirLokal();
+        siarkanSyncAntarJendela('HADIR_BARU', baruMasuk);
         renderDaftarHadir();
         bunyikanChime('new');
         tampilkanWelcomeBannerRombongan(baruMasuk);
@@ -1859,10 +2134,18 @@
     window.onload = async function() {
       pilihSesiDefaultOtomatis();
       muatModeWajahTersimpan();
+      muatPreferensiCerminTab();
       perbaruiJamHeader();
       setInterval(perbaruiJamHeader, 1000);
       muatDaftarHadirLokal();
+      aktifkanSinkronAntarJendela();
       aktifkanLayarTetapNyala();
+
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+        navigator.mediaDevices.addEventListener('devicechange', function() {
+          muatDaftarKamera();
+        });
+      }
 
       var modalManualEl = document.getElementById('modalManual');
       if (modalManualEl) {
@@ -1914,7 +2197,17 @@
 
         if (!kameraSudahAktif) {
           setStatusHud('Menyalakan kamera...', '');
-          await nyalakanKamera(facingModeAktif);
+          var kameraTabTersimpan = '';
+          try { kameraTabTersimpan = sessionStorage.getItem('GBI_KIOS_KAMERA_TAB') || ''; } catch (e) {}
+          if (kameraTabTersimpan) {
+            try {
+              await nyalakanKamera({ deviceId: kameraTabTersimpan });
+            } catch (errTabCam) {
+              await nyalakanKamera({ facingMode: facingModeAktif });
+            }
+          } else {
+            await nyalakanKamera({ facingMode: facingModeAktif });
+          }
         }
 
         if (!modelSudahDimuat) {
@@ -2091,7 +2384,7 @@
               var bw = b.width * scale;
               var bh = b.height * scale;
               var ux = offsetX + b.x * scale;
-              var mx = (facingModeAktif === 'user') ? (cw - (ux + bw)) : ux;
+              var mx = cerminAktif ? (cw - (ux + bw)) : ux;
               var my = offsetY + b.y * scale;
 
               var hasilCocok = faceMatcher.findBestMatch(deteksi.descriptor);
