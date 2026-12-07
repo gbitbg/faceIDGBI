@@ -3,87 +3,1251 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Absensi GBI Tebing Tinggi - Jambi</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta name="description" content="Sistem Absensi Kehadiran Jemaat Berbasis Face ID — GBI Tebing Tinggi, Jambi">
+  <title>Absensi GBI Tebing Tinggi – Jambi</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #0F172A; color: white; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-direction: column; align-items: center; height: 100vh; overflow: hidden; }
-    .header { width: 100%; padding: 16px 20px; background: #1E293B; border-bottom: 4px solid #059669; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .header-title { font-size: 22px; font-weight: 800; letter-spacing: 0.4px; text-align: center; }
-    .btn-kunci-kios { background: #334155; color: #E2E8F0; border: 1px solid #475569; padding: 8px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
-    .btn-kunci-kios:hover { background: #475569; }
-    .kamera-container { position: relative; margin-top: 32px; border: 8px solid #334155; border-radius: 16px; overflow: hidden; width: 90vw; max-width: 640px; height: 60vh; max-height: 480px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; }
-    video#videoCam, canvas#cvOverlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
-    canvas#cvOverlay { z-index: 5; pointer-events: none; }
-    .mirror { transform: scaleX(-1); }
-    #statusTeks { margin-top: 20px; font-size: 16px; font-weight: 700; color: #FACC15; text-align: center; padding: 0 15px; z-index: 10; }
-    
-    .kartu-berhasil { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; background: rgba(5, 150, 105, 0.95); backdrop-filter: blur(8px); padding: 30px 40px; border-radius: 16px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.8); border: 2px solid #34D399; animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-    .kartu-berhasil h2 { margin: 0 0 10px 0; font-size: 32px; color: white; }
-    .kartu-berhasil p { margin: 0; font-size: 18px; color: #D1FAE5; }
-    @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+    :root {
+      --bg-canvas: #F5F3EE;
+      --surface: #FFFFFF;
+      --surface-subtle: #FAF9F6;
+      --border: #E4E0D6;
+      --border-strong: #D4CFC2;
+      --ink: #1B2232;
+      --ink-muted: #586275;
+      --ink-subtle: #8791A3;
+      --gbi-navy: #2C3152;
+      --gbi-navy-dark: #1E223B;
+      --gbi-gold: #B88A1E;
+      --gbi-gold-soft: #FDF6E3;
+      --emerald: #047857;
+      --emerald-bright: #10B981;
+      --emerald-soft: #ECFDF5;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --shadow-sm: 0 1px 2px rgba(27, 34, 50, 0.05);
+      --shadow-md: 0 6px 20px rgba(27, 34, 50, 0.07);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
 
-    .overlay-kios { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.97); z-index: 200; display: none; justify-content: center; align-items: center; padding: 20px; }
-    .card-kios { background: #1E293B; border: 2px solid #334155; border-top: 5px solid #10B981; border-radius: 18px; max-width: 420px; width: 100%; padding: 28px 24px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
-    .input-kios { width: 100%; padding: 13px 15px; font-size: 16px; text-align: center; letter-spacing: 2px; font-weight: 700; border-radius: 10px; border: 2px solid #475569; background: #0F172A; color: #FFFFFF; margin: 14px 0 12px; font-family: inherit; outline: none; }
-    .input-kios:focus { border-color: #34D399; }
-    .btn-aktifkan { width: 100%; background: #059669; color: #FFFFFF; border: 2px solid #34D399; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
-    .btn-aktifkan:disabled { opacity: 0.55; cursor: not-allowed; }
-    .err-kios { display: none; margin-top: 12px; padding: 11px 12px; border-radius: 8px; background: rgba(220, 38, 38, 0.18); border: 1px solid #F87171; color: #FECACA; font-size: 12.5px; line-height: 1.45; text-align: left; }
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== TOP HEADER ===== */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: #FFFFFF;
+      padding: 2px;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--gbi-navy);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .clock-live {
+      font-variant-numeric: tabular-nums;
+      color: var(--gbi-gold);
+      font-weight: 700;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .session-select {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .session-select:hover, .session-select:focus {
+      border-color: var(--gbi-navy);
+      background: var(--surface);
+    }
+
+    .tool-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .tool-btn:active { transform: translateY(1px); }
+
+    .tool-btn.is-active {
+      background: var(--gbi-gold-soft);
+      border-color: #E7CE8A;
+      color: #855F09;
+    }
+
+    .tool-btn.btn-lock {
+      color: var(--ink-muted);
+    }
+
+    /* ===== MAIN 2-COLUMN WORKSPACE ===== */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(330px, 430px);
+      gap: 18px;
+      padding: 18px 22px 22px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 0;
+    }
+
+    /* ===== LEFT: CAMERA STAGE ===== */
+    .camera-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .camera-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      min-height: 440px;
+    }
+
+    .viewport {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #131822;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video#videoCam {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #131822;
+    }
+
+    video#videoCam.mirror {
+      transform: scaleX(-1);
+    }
+
+    canvas#cvOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* Subtle sanctuary corner viewfinder guides */
+    .viewfinder-guide {
+      position: absolute;
+      width: min(56%, 320px);
+      aspect-ratio: 3 / 3.6;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0.48;
+      transition: opacity 0.25s ease;
+    }
+
+    .vf-corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: rgba(255, 255, 255, 0.85);
+      border-style: solid;
+    }
+
+    .vf-tl { top: 0; left: 0; border-width: 2.5px 0 0 2.5px; border-top-left-radius: 10px; }
+    .vf-tr { top: 0; right: 0; border-width: 2.5px 2.5px 0 0; border-top-right-radius: 10px; }
+    .vf-bl { bottom: 0; left: 0; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 10px; }
+    .vf-br { bottom: 0; right: 0; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 10px; }
+
+    .cam-hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(17, 23, 35, 0.76);
+      backdrop-filter: blur(8px);
+      color: #F8FAFC;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F59E0B;
+      flex-shrink: 0;
+    }
+
+    .status-dot.ready { background: #10B981; }
+    .status-dot.error { background: #EF4444; }
+
+    /* Non-blocking bottom welcome banner inside viewport */
+    .welcome-banner {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(130%);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+      pointer-events: none;
+    }
+
+    .welcome-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .welcome-banner.tone-success {
+      background: rgba(4, 120, 87, 0.96);
+      color: #FFFFFF;
+    }
+
+    .welcome-banner.tone-repeat {
+      background: rgba(44, 49, 82, 0.95);
+      color: #FFFFFF;
+    }
+
+    .welcome-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .welcome-check {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .welcome-greeting {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.88;
+    }
+
+    .welcome-name {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .welcome-meta {
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .welcome-time {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .camera-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 4px;
+      flex-wrap: wrap;
+    }
+
+    .camera-hint {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .camera-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== RIGHT: LIVE ATTENDANCE LIST PANEL ===== */
+    .attendance-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      min-height: 440px;
+      max-height: calc(100vh - 108px);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title-row h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--gbi-navy);
+    }
+
+    .panel-session-label {
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .count-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .count-number {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--emerald);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .count-caption {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      margin-top: 3px;
+    }
+
+    .panel-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--gbi-navy);
+      background: var(--surface);
+    }
+
+    .btn-primary-sm {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--gbi-navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary-sm:hover { background: var(--gbi-navy-dark); }
+
+    .btn-ghost-sm {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-ghost-sm:hover { background: var(--surface-subtle); }
+
+    .attendance-list {
+      list-style: none;
+      margin: 0;
+      padding: 8px 12px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--ink-muted);
+    }
+
+    .empty-state-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .empty-state-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-subtle);
+      max-width: 260px;
+      margin: 0 auto;
+    }
+
+    .attendee-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      animation: rowEnter 0.25s ease-out;
+    }
+
+    .attendee-row:hover {
+      background: #FFFFFF;
+      border-color: var(--border);
+    }
+
+    .attendee-row.is-newest {
+      background: var(--emerald-soft);
+      border-color: #BDE7D5;
+    }
+
+    @keyframes rowEnter {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar-initials {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--gbi-navy);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .attendee-row.is-manual .avatar-initials {
+      background: var(--gbi-gold);
+    }
+
+    .attendee-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .attendee-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .attendee-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .method-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #E8ECF4;
+      color: var(--gbi-navy);
+    }
+
+    .method-tag.manual {
+      background: var(--gbi-gold-soft);
+      color: #8A640D;
+    }
+
+    .attendee-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .attendee-time {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sync-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .sync-badge.local {
+      color: var(--amber);
+      cursor: pointer;
+    }
+
+    .sync-badge.sending {
+      color: var(--ink-subtle);
+    }
+
+    .panel-footer {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gbi-navy);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .link-btn.danger { color: var(--danger); }
+
+    /* ===== OVERLAYS (ACTIVATION & MANUAL CHECK-IN) ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 25, 38, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 430px;
+      width: 100%;
+      padding: 28px 24px 24px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .modal-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: block;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--gbi-navy);
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .field-group {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--gbi-navy);
+      background: var(--surface);
+    }
+
+    .text-input.code-input {
+      text-align: center;
+      letter-spacing: 2px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: none;
+      background: var(--gbi-navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-submit:hover { background: var(--gbi-navy-dark); }
+    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-row-modal {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-cancel {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .err-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid #FECACA;
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .suggest-list {
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 6px;
+      background: var(--surface);
+      display: none;
+    }
+
+    .suggest-item {
+      padding: 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      border-bottom: 1px solid var(--surface-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover { background: var(--gbi-gold-soft); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .camera-card { min-height: 360px; }
+      .viewport { min-height: 300px; aspect-ratio: 4 / 3; }
+      .attendance-panel { max-height: 480px; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 14px; }
+      .brand-logo { width: 38px; height: 38px; }
+      .brand-text h1 { font-size: 15.5px; }
+      .welcome-name { font-size: 17px; }
+      .tool-btn .btn-label { display: none; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="overlay-kios" id="overlayKiosKey">
-    <div class="card-kios">
-      <div style="font-size: 46px; margin-bottom: 8px;">🔐</div>
-      <h2 style="margin: 0 0 8px; font-size: 20px; color: #F8FAFC;">Aktivasi Absensi GBI Tebing Tinggi - Jambi</h2>
-      <p style="margin: 0; font-size: 13px; color: #CBD5E1; line-height: 1.5;">
-        Masukkan <strong>Kode Rahasia Kios</strong> dari Admin Gereja (Menu 12 di Google Sheets). Kode ini cukup dimasukkan <strong>1 kali saja</strong> di perangkat Kios ini.
+  <!-- MODAL AKTIVASI KIOS (1 KALI SAJA PER PERANGKAT) -->
+  <div class="modal-backdrop" id="overlayKiosKey" role="dialog" aria-modal="true" aria-labelledby="judulAktivasi">
+    <div class="modal-card">
+      <img src="data:image/png;base64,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" alt="Logo Resmi GBI" class="modal-logo">
+      <h2 id="judulAktivasi">Aktivasi Absensi GBI Tebing Tinggi – Jambi</h2>
+      <p class="modal-desc">
+        Masukkan <strong>Kode Rahasia Kios</strong> dari Admin Gereja (Menu 12 di Google Sheets). Kode cukup dimasukkan <strong>1 kali saja</strong> di perangkat ini.
       </p>
-      <input type="password" id="inputKiosKey" class="input-kios" placeholder="Masukkan Kode Rahasia Kios..." autocomplete="off" onkeydown="if(event.key==='Enter') aktifkanDenganKodeKios()">
-      <button id="btnAktifkanKios" class="btn-aktifkan" onclick="aktifkanDenganKodeKios()">🔓 Aktifkan &amp; Sinkronkan Kios</button>
-      <div id="pesanKiosKey" class="err-kios"></div>
+      <input type="password" id="inputKiosKey" class="text-input code-input" placeholder="Masukkan Kode Rahasia Kios..." autocomplete="off" onkeydown="if(event.key==='Enter') aktifkanDenganKodeKios()">
+      <button id="btnAktifkanKios" class="btn-submit" onclick="aktifkanDenganKodeKios()">Aktifkan &amp; Sinkronkan Kios</button>
+      <div id="pesanKiosKey" class="err-banner"></div>
     </div>
   </div>
 
-  <div class="header">
-    <div style="width: 120px;"></div>
-    <div class="header-title">Absensi GBI Tebing Tinggi - Jambi</div>
-    <button class="btn-kunci-kios" onclick="resetKodeKios()">🔒 Kunci / Ganti Kode</button>
+  <!-- MODAL ABSENSI MANUAL (UNTUK LANSIA / TAMU / BELUM FACE ID) -->
+  <div class="modal-backdrop" id="modalManual" role="dialog" aria-modal="true" aria-labelledby="judulManual">
+    <div class="modal-card">
+      <h2 id="judulManual">Catat Kehadiran Manual</h2>
+      <p class="modal-desc">Gunakan untuk jemaat yang belum mendaftar Face ID, anak-anak, atau tamu ibadah.</p>
+      <div class="field-group">
+        <label class="field-label" for="manualNama">Nama Lengkap Jemaat / Tamu</label>
+        <input type="text" id="manualNama" class="text-input" placeholder="Ketik nama untuk mencari atau isi langsung..." autocomplete="off" oninput="filterSaranManual()">
+        <div id="daftarSaranManual" class="suggest-list"></div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="manualKtj">Nomor KTJ (Opsional)</label>
+        <input type="text" id="manualKtj" class="text-input" placeholder="Otomatis terisi jika dipilih dari daftar / kosongkan untuk tamu">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="manualKet">Keterangan (Opsional)</label>
+        <input type="text" id="manualKet" class="text-input" placeholder="Contoh: Tamu / Belum daftar Face ID">
+      </div>
+      <div class="btn-row-modal">
+        <button class="btn-cancel" onclick="tutupModalManual()">Batal</button>
+        <button class="btn-submit" style="height:42px;" onclick="simpanAbsenManual()">Catat Hadir</button>
+      </div>
+    </div>
   </div>
 
-  <div class="kamera-container">
-    <video id="videoCam" autoplay muted playsinline class="mirror"></video>
-    <canvas id="cvOverlay"></canvas>
-  </div>
-  <div id="statusTeks">⏳ Menyiapkan sistem Absensi GBI Tebing Tinggi - Jambi...</div>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="data:image/png;base64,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" alt="Logo Resmi GBI" class="brand-logo">
+      <div class="brand-text">
+        <h1>Absensi GBI Tebing Tinggi – Jambi</h1>
+        <div class="brand-sub">
+          <span id="tanggalWib">Memuat waktu...</span>
+          <span>&middot;</span>
+          <span id="jamWib" class="clock-live">--:--:-- WIB</span>
+        </div>
+      </div>
+    </div>
 
-  <div class="kartu-berhasil" id="panelBerhasil">
-    <h2 id="namaJemaatLabel">NAMA JEMAAT</h2>
-    <p id="ktjLabel">NOMOR-KTJ</p>
-    <p style="margin-top: 15px; font-weight: bold; color: #FDE047; font-size: 15px;">✅ Kehadiran Terverifikasi!</p>
-  </div>
+    <div class="topbar-controls">
+      <select id="pilihSesi" class="session-select" aria-label="Pilih Sesi Ibadah" onchange="gantiSesiIbadah()">
+        <option value="Ibadah Raya 1">Ibadah Raya 1</option>
+        <option value="Ibadah Raya 2">Ibadah Raya 2</option>
+        <option value="Ibadah Pemuda &amp; Remaja">Ibadah Pemuda &amp; Remaja</option>
+        <option value="Ibadah Doa">Ibadah Doa</option>
+        <option value="Ibadah Khusus">Ibadah Khusus</option>
+      </select>
+      <button id="btnSuara" class="tool-btn is-active" onclick="toggleSuara()" title="Aktifkan/Matikan Bunyi Konfirmasi">
+        <span id="ikonSuara">🔊</span><span class="btn-label">Suara</span>
+      </button>
+      <button id="btnSinkron" class="tool-btn" onclick="sinkronkanDataWajah()" title="Muat Ulang Data Wajah Terbaru">
+        <span>🔄</span><span class="btn-label">Sinkron</span>
+      </button>
+      <button id="btnFullscreen" class="tool-btn" onclick="toggleLayarPenuh()" title="Mode Layar Penuh">
+        <span>⛶</span><span class="btn-label">Penuh</span>
+      </button>
+      <button class="tool-btn btn-lock" onclick="resetKodeKios()" title="Kunci atau Ganti Kode Kios">
+        <span>🔒</span><span class="btn-label">Kunci</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT: CAMERA STAGE -->
+    <section class="camera-section" aria-label="Kamera Pemindai Wajah">
+      <div class="camera-card">
+        <div class="viewport" id="viewportKamera">
+          <video id="videoCam" autoplay muted playsinline class="mirror"></video>
+          <canvas id="cvOverlay"></canvas>
+
+          <div class="viewfinder-guide" aria-hidden="true">
+            <span class="vf-corner vf-tl"></span>
+            <span class="vf-corner vf-tr"></span>
+            <span class="vf-corner vf-bl"></span>
+            <span class="vf-corner vf-br"></span>
+          </div>
+
+          <div class="cam-hud-top">
+            <div class="status-chip">
+              <span id="statusDot" class="status-dot"></span>
+              <span id="statusTeks">Menyiapkan sistem Absensi...</span>
+            </div>
+          </div>
+
+          <div class="welcome-banner tone-success" id="welcomeBanner" aria-live="polite">
+            <div class="welcome-left">
+              <div class="welcome-check" id="welcomeIcon">✓</div>
+              <div style="min-width:0;">
+                <div class="welcome-greeting" id="welcomeGreeting">Shalom, Selamat Datang!</div>
+                <div class="welcome-name" id="namaJemaatLabel">NAMA JEMAAT</div>
+                <div class="welcome-meta" id="ktjLabel">Nomor KTJ</div>
+              </div>
+            </div>
+            <div class="welcome-time" id="welcomeTime">00:00 WIB</div>
+          </div>
+        </div>
+
+        <div class="camera-footer">
+          <div class="camera-hint" id="cameraHint">Berdiri di depan kamera dengan wajah terlihat jelas — sistem mendeteksi otomatis.</div>
+          <div class="camera-actions">
+            <button id="btnGantiKamera" class="btn-ghost-sm" onclick="gantiArahKamera()">📷 Ganti Kamera</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE ATTENDANCE LIST -->
+    <aside class="attendance-panel" aria-label="Daftar Jemaat Hadir">
+      <div class="panel-header">
+        <div class="panel-title-row">
+          <div>
+            <h2>Daftar Hadir</h2>
+            <div class="panel-session-label" id="labelSesiAktif">Ibadah Raya 1</div>
+          </div>
+          <div class="count-box">
+            <div class="count-number" id="totalHadir">0</div>
+            <div class="count-caption" id="captionTerdaftar">dari 0 Face ID</div>
+          </div>
+        </div>
+
+        <div class="panel-toolbar">
+          <input type="search" id="cariHadir" class="search-input" placeholder="Cari nama / nomor KTJ..." oninput="renderDaftarHadir()">
+          <button class="btn-primary-sm" onclick="bukaModalManual()">+ Manual</button>
+          <button class="btn-ghost-sm" onclick="unduhCsvHadir()" title="Unduh Rekap Excel/CSV">CSV</button>
+        </div>
+      </div>
+
+      <ul class="attendance-list" id="listHadir">
+        <li class="empty-state">
+          <div class="empty-state-title">Belum ada jemaat tercatat</div>
+          <div class="empty-state-desc">Jemaat yang terdeteksi kamera atau dicatat manual akan langsung muncul di daftar ini.</div>
+        </li>
+      </ul>
+
+      <div class="panel-footer">
+        <span id="statusSyncFooter">Tersimpan otomatis di perangkat ini</span>
+        <div class="footer-actions">
+          <button id="btnKirimUlang" class="link-btn" style="display:none;" onclick="kirimUlangTertunda()">Kirim Ulang</button>
+          <button class="link-btn danger" onclick="resetDaftarSesi()">Reset Sesi</button>
+        </div>
+      </div>
+    </aside>
+  </main>
 
   <script>
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
+    var LOG_ABSENSI_URL = ''; // Nanti diisi URL Web App Google Sheet khusus Log Absensi
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
     var STORAGE_KIOS_KEY = 'GBI_KIOS_SECRET_KEY';
 
-    var faceMatcher = null, mesinAktif = false, terakhirAbsen = 0, isProcessingAI = false;
-    var modelSudahDimuat = false, kameraSudahAktif = false;
+    var faceMatcher = null;
+    var mesinAktif = false;
+    var isProcessingAI = false;
+    var modelSudahDimuat = false;
+    var kameraSudahAktif = false;
+    var currentStream = null;
+    var facingModeAktif = 'user';
+    var suaraAktif = true;
+    var audioCtx = null;
+
+    var jumlahFaceIdTerdaftar = 0;
+    var daftarJemaatManual = [];
+    var daftarHadir = []; // { idKey, nama, ktj, waktu, metode, keterangan, syncStatus: 'synced'|'sending'|'local' }
+    var cooldownPerOrang = {}; // idKey -> timestamp ms
+    var terakhirBannerGlobal = 0;
+    var timerBanner = null;
+    var idTerbaruSorot = '';
+
+    // ===== UTILITAS WAKTU WIB & KEAMANAN =====
+    function ambilTanggalWibKey() {
+      var now = new Date();
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(now);
+      return parts;
+    }
+
+    function formatJamWibSingkat(dateObj) {
+      return new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(dateObj || new Date()).replace('.', ':');
+    }
+
+    function perbaruiJamHeader() {
+      var now = new Date();
+      var tgl = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      }).format(now);
+      var jam = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(now).replace(/./g, ':');
+      document.getElementById('tanggalWib').textContent = tgl;
+      document.getElementById('jamWib').textContent = jam + ' WIB';
+    }
+
+    function pilihSesiDefaultOtomatis() {
+      var sel = document.getElementById('pilihSesi');
+      var savedSesi = '';
+      try { savedSesi = localStorage.getItem('GBI_KIOS_SESI_AKTIF') || ''; } catch (e) {}
+      if (savedSesi) {
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === savedSesi) {
+            sel.value = savedSesi;
+            return;
+          }
+        }
+      }
+      var jamWib = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false }).format(new Date()), 10);
+      if (jamWib >= 10 && jamWib < 15) sel.value = 'Ibadah Raya 2';
+      else if (jamWib >= 15) sel.value = 'Ibadah Pemuda & Remaja';
+      else sel.value = 'Ibadah Raya 1';
+    }
 
     function dekripsiString(teksBase64) {
       try {
         var teksXor = decodeURIComponent(atob(teksBase64));
         var out = [];
-        for (var i = 0; i < teksXor.length; i++) out.push(String.fromCharCode(teksXor.charCodeAt(i) ^ KUNCI_RAHASIA.charCodeAt(i % KUNCI_RAHASIA.length)));
+        for (var i = 0; i < teksXor.length; i++) {
+          out.push(String.fromCharCode(teksXor.charCodeAt(i) ^ KUNCI_RAHASIA.charCodeAt(i % KUNCI_RAHASIA.length)));
+        }
         return out.join('');
       } catch (e) { return '[]'; }
     }
 
+    function buatInisial(nama) {
+      var kata = (nama || 'J').trim().split(/s+/).filter(Boolean);
+      if (kata.length === 1) return kata[0].substring(0, 2).toUpperCase();
+      return (kata[0][0] + kata[kata.length - 1][0]).toUpperCase();
+    }
+
+    function bunyikanChime(tipe) {
+      if (!suaraAktif) return;
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var now = audioCtx.currentTime;
+        var notes = (tipe === 'repeat') ? [660] : [880, 1108.73];
+        notes.forEach(function(freq, idx) {
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.13, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.32);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    // ===== STORAGE LOKAL PER TANGGAL & SESI =====
+    function ambilKunciStorageHadir() {
+      var sesi = document.getElementById('pilihSesi').value;
+      return 'GBI_ABSENSI_LOG_' + ambilTanggalWibKey() + '_' + sesi;
+    }
+
+    function muatDaftarHadirLokal() {
+      var sesi = document.getElementById('pilihSesi').value;
+      document.getElementById('labelSesiAktif').textContent = sesi + ' · ' + ambilTanggalWibKey();
+      try {
+        var raw = localStorage.getItem(ambilKunciStorageHadir());
+        daftarHadir = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(daftarHadir)) daftarHadir = [];
+      } catch (e) {
+        daftarHadir = [];
+      }
+      renderDaftarHadir();
+    }
+
+    function simpanDaftarHadirLokal() {
+      try {
+        localStorage.setItem(ambilKunciStorageHadir(), JSON.stringify(daftarHadir));
+      } catch (e) {}
+    }
+
+    function gantiSesiIbadah() {
+      var sesi = document.getElementById('pilihSesi').value;
+      try { localStorage.setItem('GBI_KIOS_SESI_AKTIF', sesi); } catch (e) {}
+      cooldownPerOrang = {};
+      idTerbaruSorot = '';
+      muatDaftarHadirLokal();
+    }
+
+    function resetDaftarSesi() {
+      if (daftarHadir.length === 0) return;
+      var sesi = document.getElementById('pilihSesi').value;
+      var pesanReset = LOG_ABSENSI_URL
+        ? 'Kosongkan daftar tampil lokal untuk sesi "' + sesi + '"? (Data yang sudah tersimpan di Google Sheet Log Absensi tidak ikut terhapus.)'
+        : 'Kosongkan daftar hadir sesi "' + sesi + '" di perangkat ini?';
+      if (!confirm(pesanReset)) return;
+      daftarHadir = [];
+      cooldownPerOrang = {};
+      idTerbaruSorot = '';
+      simpanDaftarHadirLokal();
+      renderDaftarHadir();
+    }
+
+    // ===== KODE RAHASIA KIOS =====
     function bacaKodeKiosTersimpan() {
       try { return (localStorage.getItem(STORAGE_KIOS_KEY) || '').trim(); } catch (e) { return ''; }
     }
@@ -96,9 +1260,16 @@
       try { localStorage.removeItem(STORAGE_KIOS_KEY); } catch (e) {}
     }
 
+    function setStatusHud(teks, state) {
+      document.getElementById('statusTeks').textContent = teks;
+      var dot = document.getElementById('statusDot');
+      dot.className = 'status-dot' + (state ? (' ' + state) : '');
+    }
+
     function tampilkanLayarKodeKios(pesanError) {
       mesinAktif = false;
-      document.getElementById('overlayKiosKey').style.display = 'flex';
+      var overlay = document.getElementById('overlayKiosKey');
+      overlay.classList.add('open');
       var errEl = document.getElementById('pesanKiosKey');
       if (pesanError) {
         errEl.textContent = pesanError;
@@ -108,7 +1279,7 @@
       }
       var inp = document.getElementById('inputKiosKey');
       inp.value = '';
-      inp.focus();
+      setTimeout(function() { inp.focus(); }, 60);
     }
 
     function resetKodeKios() {
@@ -121,13 +1292,394 @@
       var inp = document.getElementById('inputKiosKey');
       var kode = (inp.value || '').trim();
       if (!kode) {
-        tampilkanLayarKodeKios('⚠️ Harap masukkan Kode Rahasia Kios terlebih dahulu.');
+        tampilkanLayarKodeKios('Harap masukkan Kode Rahasia Kios terlebih dahulu.');
         return;
       }
       await inisialisasiKios(kode, true);
     }
 
+    // ===== KONTROL TOOLBAR =====
+    function toggleSuara() {
+      suaraAktif = !suaraAktif;
+      var btn = document.getElementById('btnSuara');
+      document.getElementById('ikonSuara').textContent = suaraAktif ? '🔊' : '🔇';
+      btn.classList.toggle('is-active', suaraAktif);
+      if (suaraAktif) bunyikanChime('new');
+    }
+
+    function toggleLayarPenuh() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function() {});
+      } else {
+        document.exitFullscreen().catch(function() {});
+      }
+    }
+
+    async function nyalakanKamera(modeArah) {
+      if (currentStream) {
+        currentStream.getTracks().forEach(function(t) { t.stop(); });
+        currentStream = null;
+      }
+      var video = document.getElementById('videoCam');
+      var stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: modeArah }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      currentStream = stream;
+      video.srcObject = stream;
+      video.classList.toggle('mirror', modeArah === 'user');
+      kameraSudahAktif = true;
+    }
+
+    async function gantiArahKamera() {
+      facingModeAktif = (facingModeAktif === 'user') ? 'environment' : 'user';
+      try {
+        setStatusHud('Mengganti arah kamera...', '');
+        await nyalakanKamera(facingModeAktif);
+        if (jumlahFaceIdTerdaftar > 0) {
+          setStatusHud('Kamera Aktif · ' + jumlahFaceIdTerdaftar + ' Wajah Siap', 'ready');
+        }
+      } catch (err) {
+        facingModeAktif = 'user';
+        setStatusHud('Kamera belakang tidak tersedia di perangkat ini.', 'error');
+      }
+    }
+
+    async function sinkronkanDataWajah() {
+      var kode = bacaKodeKiosTersimpan();
+      if (!kode) {
+        tampilkanLayarKodeKios('');
+        return;
+      }
+      var btn = document.getElementById('btnSinkron');
+      btn.disabled = true;
+      await inisialisasiKios(kode, false);
+      btn.disabled = false;
+    }
+
+    // ===== RENDER DAFTAR HADIR (100% XSS-SAFE DOM API) =====
+    function renderDaftarHadir() {
+      var listEl = document.getElementById('listHadir');
+      var q = (document.getElementById('cariHadir').value || '').trim().toLowerCase();
+
+      document.getElementById('totalHadir').textContent = String(daftarHadir.length);
+      document.getElementById('captionTerdaftar').textContent = 'dari ' + jumlahFaceIdTerdaftar + ' Face ID';
+
+      var tertunda = daftarHadir.filter(function(x) { return x.syncStatus === 'local'; }).length;
+      var synced = daftarHadir.filter(function(x) { return x.syncStatus === 'synced'; }).length;
+      var btnRetry = document.getElementById('btnKirimUlang');
+      var footerTxt = document.getElementById('statusSyncFooter');
+
+      if (!LOG_ABSENSI_URL) {
+        footerTxt.textContent = daftarHadir.length === 0
+          ? 'Tersimpan otomatis di perangkat ini'
+          : (daftarHadir.length + ' hadir tercatat · Siap unduh CSV');
+        btnRetry.style.display = 'none';
+      } else if (daftarHadir.length === 0) {
+        footerTxt.textContent = 'Siap mencatat ke Sheet Log Absensi';
+        btnRetry.style.display = 'none';
+      } else if (tertunda > 0) {
+        footerTxt.textContent = synced + ' di Sheet · ' + tertunda + ' tersimpan lokal';
+        btnRetry.style.display = 'inline';
+      } else {
+        footerTxt.textContent = '☁️ Semua (' + daftarHadir.length + ') tercatat di Sheet';
+        btnRetry.style.display = 'none';
+      }
+
+      var filtered = daftarHadir.filter(function(item) {
+        if (!q) return true;
+        return (item.nama || '').toLowerCase().indexOf(q) !== -1 || (item.ktj || '').toLowerCase().indexOf(q) !== -1;
+      });
+
+      listEl.textContent = '';
+      if (filtered.length === 0) {
+        var emptyLi = document.createElement('li');
+        emptyLi.className = 'empty-state';
+        var t = document.createElement('div');
+        t.className = 'empty-state-title';
+        t.textContent = q ? 'Nama tidak ditemukan' : 'Belum ada jemaat tercatat';
+        var d = document.createElement('div');
+        d.className = 'empty-state-desc';
+        d.textContent = q ? 'Coba kata kunci lain atau catat lewat tombol + Manual.' : 'Jemaat yang terdeteksi kamera atau dicatat manual akan langsung muncul di daftar ini.';
+        emptyLi.appendChild(t);
+        emptyLi.appendChild(d);
+        listEl.appendChild(emptyLi);
+        return;
+      }
+
+      filtered.forEach(function(item) {
+        var li = document.createElement('li');
+        li.className = 'attendee-row' + (item.metode === 'Manual' ? ' is-manual' : '') + (item.idKey === idTerbaruSorot ? ' is-newest' : '');
+
+        var av = document.createElement('div');
+        av.className = 'avatar-initials';
+        av.textContent = buatInisial(item.nama);
+
+        var info = document.createElement('div');
+        info.className = 'attendee-info';
+
+        var nm = document.createElement('div');
+        nm.className = 'attendee-name';
+        nm.textContent = item.nama;
+
+        var sub = document.createElement('div');
+        sub.className = 'attendee-sub';
+
+        var ktjSpan = document.createElement('span');
+        ktjSpan.textContent = item.ktj && item.ktj !== '-' ? item.ktj : (item.keterangan || 'Tamu Ibadah');
+
+        var tag = document.createElement('span');
+        tag.className = 'method-tag' + (item.metode === 'Manual' ? ' manual' : '');
+        tag.textContent = item.metode;
+
+        sub.appendChild(ktjSpan);
+        sub.appendChild(tag);
+        info.appendChild(nm);
+        info.appendChild(sub);
+
+        var right = document.createElement('div');
+        right.className = 'attendee-right';
+
+        var tm = document.createElement('div');
+        tm.className = 'attendee-time';
+        tm.textContent = item.waktu + ' WIB';
+
+        var syncEl = document.createElement('div');
+        if (!LOG_ABSENSI_URL) {
+          syncEl.className = 'sync-badge';
+          syncEl.textContent = '✓ Hadir';
+        } else if (item.syncStatus === 'synced') {
+          syncEl.className = 'sync-badge';
+          syncEl.textContent = '☁️ Sheet';
+        } else if (item.syncStatus === 'sending') {
+          syncEl.className = 'sync-badge sending';
+          syncEl.textContent = '⏳ Kirim...';
+        } else {
+          syncEl.className = 'sync-badge local';
+          syncEl.textContent = '💾 Lokal';
+          syncEl.title = 'Klik untuk kirim ulang ke Google Sheets';
+          syncEl.onclick = function() { kirimAbsensiKeServer(item); };
+        }
+
+        right.appendChild(tm);
+        right.appendChild(syncEl);
+
+        li.appendChild(av);
+        li.appendChild(info);
+        li.appendChild(right);
+        listEl.appendChild(li);
+      });
+    }
+
+    // ===== CATAT KEHADIRAN + SYNC GOOGLE SHEETS KHUSUS LOG ABSENSI (OPSIONAL) =====
+    function tampilkanWelcomeBanner(item, sudahTercatatSebelumnya) {
+      var banner = document.getElementById('welcomeBanner');
+      banner.className = 'welcome-banner ' + (sudahTercatatSebelumnya ? 'tone-repeat' : 'tone-success') + ' show';
+      document.getElementById('welcomeIcon').textContent = sudahTercatatSebelumnya ? '👋' : '✓';
+      document.getElementById('welcomeGreeting').textContent = sudahTercatatSebelumnya ? 'Sudah Tercatat Hadir' : 'Shalom, Selamat Datang!';
+      document.getElementById('namaJemaatLabel').textContent = item.nama;
+      document.getElementById('ktjLabel').textContent = (item.ktj && item.ktj !== '-' ? ('KTJ ' + item.ktj + ' · ') : '') +
+        (sudahTercatatSebelumnya ? ('Sudah absen pada pukul ' + item.waktu + ' WIB') : ('Kehadiran terverifikasi (' + item.metode + ')'));
+      document.getElementById('welcomeTime').textContent = item.waktu + ' WIB';
+
+      clearTimeout(timerBanner);
+      timerBanner = setTimeout(function() {
+        banner.classList.remove('show');
+      }, 3200);
+    }
+
+    async function kirimAbsensiKeServer(item) {
+      if (!LOG_ABSENSI_URL) return;
+      var kodeKios = bacaKodeKiosTersimpan();
+      if (!kodeKios) return;
+      item.syncStatus = 'sending';
+      renderDaftarHadir();
+      try {
+        var req = await fetch(LOG_ABSENSI_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'catat_absensi',
+            kios_key: kodeKios,
+            ktj: item.ktj || '-',
+            nama: item.nama,
+            sesi: document.getElementById('pilihSesi').value,
+            metode: item.metode,
+            keterangan: item.keterangan || ''
+          })
+        });
+        var res = await req.json();
+        item.syncStatus = (res && res.status === 'sukses') ? 'synced' : 'local';
+      } catch (e) {
+        item.syncStatus = 'local';
+      }
+      simpanDaftarHadirLokal();
+      renderDaftarHadir();
+    }
+
+    async function kirimUlangTertunda() {
+      if (!LOG_ABSENSI_URL) return;
+      var pending = daftarHadir.filter(function(x) { return x.syncStatus === 'local'; });
+      for (var i = 0; i < pending.length; i++) {
+        await kirimAbsensiKeServer(pending[i]);
+      }
+    }
+
+    function prosesKehadiran(nama, ktj, metode, keterangan) {
+      var namaBersih = (nama || '').trim().toUpperCase();
+      var ktjBersih = (ktj || '-').trim().toUpperCase();
+      if (!namaBersih) return;
+
+      var idKey = (ktjBersih && ktjBersih !== '-') ? ktjBersih : namaBersih;
+      var existing = daftarHadir.find(function(x) { return x.idKey === idKey; });
+
+      if (existing) {
+        bunyikanChime('repeat');
+        tampilkanWelcomeBanner(existing, true);
+        if (LOG_ABSENSI_URL && existing.syncStatus === 'local') kirimAbsensiKeServer(existing);
+        return;
+      }
+
+      var itemBaru = {
+        idKey: idKey,
+        nama: namaBersih,
+        ktj: ktjBersih,
+        waktu: formatJamWibSingkat(new Date()),
+        metode: metode || 'Face ID',
+        keterangan: keterangan || '',
+        syncStatus: LOG_ABSENSI_URL ? 'sending' : 'local'
+      };
+
+      daftarHadir.unshift(itemBaru);
+      idTerbaruSorot = idKey;
+      simpanDaftarHadirLokal();
+      renderDaftarHadir();
+      bunyikanChime('new');
+      tampilkanWelcomeBanner(itemBaru, false);
+      if (LOG_ABSENSI_URL) kirimAbsensiKeServer(itemBaru);
+    }
+
+    // ===== MODAL ABSENSI MANUAL =====
+    function bukaModalManual() {
+      document.getElementById('manualNama').value = '';
+      document.getElementById('manualKtj').value = '';
+      document.getElementById('manualKet').value = '';
+      document.getElementById('daftarSaranManual').style.display = 'none';
+      document.getElementById('modalManual').classList.add('open');
+      setTimeout(function() { document.getElementById('manualNama').focus(); }, 60);
+    }
+
+    function tutupModalManual() {
+      document.getElementById('modalManual').classList.remove('open');
+    }
+
+    function filterSaranManual() {
+      var q = (document.getElementById('manualNama').value || '').trim().toLowerCase();
+      var box = document.getElementById('daftarSaranManual');
+      box.textContent = '';
+      if (!q || daftarJemaatManual.length === 0) {
+        box.style.display = 'none';
+        return;
+      }
+      var cocok = daftarJemaatManual.filter(function(j) {
+        return j.nama.toLowerCase().indexOf(q) !== -1 || (j.ktj || '').toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 8);
+
+      if (cocok.length === 0) {
+        box.style.display = 'none';
+        return;
+      }
+      cocok.forEach(function(j) {
+        var row = document.createElement('div');
+        row.className = 'suggest-item';
+        var sNama = document.createElement('strong');
+        sNama.textContent = j.nama;
+        var sKtj = document.createElement('span');
+        sKtj.style.color = '#64748b';
+        sKtj.style.fontSize = '12px';
+        sKtj.textContent = j.ktj || '-';
+        row.appendChild(sNama);
+        row.appendChild(sKtj);
+        row.onclick = function() {
+          document.getElementById('manualNama').value = j.nama;
+          document.getElementById('manualKtj').value = j.ktj || '';
+          box.style.display = 'none';
+        };
+        box.appendChild(row);
+      });
+      box.style.display = 'block';
+    }
+
+    function simpanAbsenManual() {
+      var nama = (document.getElementById('manualNama').value || '').trim();
+      var ktj = (document.getElementById('manualKtj').value || '-').trim();
+      var ket = (document.getElementById('manualKet').value || '').trim();
+      if (!nama) {
+        alert('Harap isi Nama Lengkap jemaat atau tamu terlebih dahulu.');
+        return;
+      }
+      tutupModalManual();
+      prosesKehadiran(nama, ktj || '-', 'Manual', ket);
+    }
+
+    // ===== UNDUH CSV REKAP KEHADIRAN =====
+    function unduhCsvHadir() {
+      if (daftarHadir.length === 0) {
+        alert('Belum ada data kehadiran pada sesi ini untuk diunduh.');
+        return;
+      }
+      var sesi = document.getElementById('pilihSesi').value;
+      var tgl = ambilTanggalWibKey();
+      var baris = [['No', 'Tanggal', 'Sesi Ibadah', 'Jam WIB', 'Nomor KTJ', 'Nama Lengkap', 'Metode', 'Keterangan']];
+      var urut = daftarHadir.slice().reverse();
+      urut.forEach(function(item, i) {
+        baris.push([i + 1, tgl, sesi, item.waktu, item.ktj || '-', item.nama, item.metode, item.keterangan || '']);
+      });
+      var csv = baris.map(function(r) {
+        return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\n');
+
+      var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'Absensi_GBI_' + tgl + '_' + sesi.replace(/[^A-Za-z0-9]+/g, '_') + '.csv';
+      a.click();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    var wakeLockSentinel = null;
+    async function aktifkanLayarTetapNyala() {
+      try {
+        if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') aktifkanLayarTetapNyala();
+    });
+
+    document.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Escape') tutupModalManual();
+    });
+
+    // ===== INISIALISASI KIOS & AI PENGENAL WAJAH =====
     window.onload = async function() {
+      pilihSesiDefaultOtomatis();
+      perbaruiJamHeader();
+      setInterval(perbaruiJamHeader, 1000);
+      muatDaftarHadirLokal();
+      aktifkanLayarTetapNyala();
+
+      var modalManualEl = document.getElementById('modalManual');
+      if (modalManualEl) {
+        modalManualEl.addEventListener('click', function(ev) {
+          if (ev.target === modalManualEl) tutupModalManual();
+        });
+      }
+
       var kodeTersimpan = bacaKodeKiosTersimpan();
       if (!kodeTersimpan) {
         tampilkanLayarKodeKios('');
@@ -137,19 +1689,17 @@
     };
 
     async function inisialisasiKios(kiosKey, dariForm) {
-      var status = document.getElementById('statusTeks');
       var btnAktif = document.getElementById('btnAktifkanKios');
       var errEl = document.getElementById('pesanKiosKey');
 
       if (dariForm) {
         btnAktif.disabled = true;
-        btnAktif.textContent = '⏳ Memeriksa Kode Kios...';
+        btnAktif.textContent = 'Memeriksa Kode Kios...';
         errEl.style.display = 'none';
       }
 
       try {
-        status.textContent = '⏳ Memverifikasi perangkat Kios & mengambil data wajah...';
-        status.style.color = '#FACC15';
+        setStatusHud('Menyinkronkan data wajah dari server...', '');
 
         var response = await fetch(APP_SCRIPT_URL + '?action=ambil_data_wajah&kios_key=' + encodeURIComponent(kiosKey));
         var hasil = await response.json();
@@ -157,35 +1707,27 @@
         if (!hasil || hasil.status !== 'sukses') {
           if (dariForm) {
             btnAktif.disabled = false;
-            btnAktif.textContent = '🔓 Aktifkan & Sinkronkan Kios';
+            btnAktif.textContent = 'Aktifkan & Sinkronkan Kios';
           }
-          if (hasil && hasil.kode === 'DITOLAK') {
-            hapusKodeKios();
-          }
-          tampilkanLayarKodeKios((hasil && hasil.pesan) ? hasil.pesan : '❌ Kode Rahasia Kios ditolak server.');
+          if (hasil && hasil.kode === 'DITOLAK') hapusKodeKios();
+          tampilkanLayarKodeKios((hasil && hasil.pesan) ? hasil.pesan : 'Kode Rahasia Kios ditolak server.');
           return;
         }
 
-        // Kode sah! Simpan di perangkat ini agar tidak perlu ketik ulang setiap minggu
         simpanKodeKios(kiosKey);
-        document.getElementById('overlayKiosKey').style.display = 'none';
+        document.getElementById('overlayKiosKey').classList.remove('open');
         if (dariForm) {
           btnAktif.disabled = false;
-          btnAktif.textContent = '🔓 Aktifkan & Sinkronkan Kios';
+          btnAktif.textContent = 'Aktifkan & Sinkronkan Kios';
         }
 
         if (!kameraSudahAktif) {
-          status.textContent = '⏳ Menyalakan kamera Kios...';
-          var stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-            audio: false
-          });
-          document.getElementById('videoCam').srcObject = stream;
-          kameraSudahAktif = true;
+          setStatusHud('Menyalakan kamera...', '');
+          await nyalakanKamera(facingModeAktif);
         }
 
         if (!modelSudahDimuat) {
-          status.textContent = '⏳ Mengunduh AI Pengenal Wajah...';
+          setStatusHud('Memuat AI Pengenal Wajah...', '');
           await Promise.all([
             faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
             faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
@@ -195,11 +1737,9 @@
         }
 
         var dataJemaat = Array.isArray(hasil.data) ? hasil.data : [];
-        if (dataJemaat.length === 0) {
-          status.textContent = '⚠️ Kios terhubung, namun belum ada jemaat yang mendaftarkan Face ID.';
-          status.style.color = '#FACC15';
-          return;
-        }
+        daftarJemaatManual = Array.isArray(hasil.daftarManual)
+          ? hasil.daftarManual
+          : dataJemaat.map(function(j) { return { nama: j.nama, ktj: j.ktj }; });
 
         var labeledDescriptors = [];
         for (var i = 0; i < dataJemaat.length; i++) {
@@ -215,74 +1755,138 @@
           }
         }
 
+        jumlahFaceIdTerdaftar = labeledDescriptors.length;
+        renderDaftarHadir();
+
         if (labeledDescriptors.length > 0) {
-          // Toleransi 0.55 agar pemaaf untuk perubahan kacamata/pencahayaan
           faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.55);
-          status.textContent = '✅ Sistem Siap (' + labeledDescriptors.length + ' Jemaat)! Silakan berdiri di depan kamera.';
-          status.style.color = '#34D399';
-          mesinAktif = true;
-          requestAnimationFrame(loopPemindaian);
+          setStatusHud('Kamera Aktif · ' + labeledDescriptors.length + ' Wajah Siap', 'ready');
+          if (!mesinAktif) {
+            mesinAktif = true;
+            requestAnimationFrame(loopPemindaian);
+          }
         } else {
-          status.textContent = '⚠️ Database terbaca tapi data vektor wajah gagal dibuka.';
-          status.style.color = '#FACC15';
+          faceMatcher = null;
+          setStatusHud('Terhubung · Belum ada jemaat mendaftar Face ID', '');
         }
       } catch (err) {
         if (dariForm) {
           btnAktif.disabled = false;
-          btnAktif.textContent = '🔓 Aktifkan & Sinkronkan Kios';
-          tampilkanLayarKodeKios('❌ Gagal terhubung ke server gereja: ' + err.message);
+          btnAktif.textContent = 'Aktifkan & Sinkronkan Kios';
+          tampilkanLayarKodeKios('Gagal terhubung ke server gereja: ' + err.message);
         } else {
-          status.textContent = '❌ Terjadi Kesalahan: ' + err.message;
-          status.style.color = '#F87171';
+          setStatusHud('Gangguan koneksi: ' + err.message, 'error');
         }
       }
     }
 
+    // ===== GAMBAR KOTAK DETEKSI PRESISI (DIPETAKAN KE OBJECT-FIT COVER + MIRROR) =====
+    function gambarBingkaiWajah(ctx, cw, ch, box, label, isRecognized) {
+      var warna = isRecognized ? '#10B981' : '#F59E0B';
+      var x = box.x, y = box.y, w = box.w, h = box.h;
+      var r = Math.min(18, w * 0.14);
+      var len = Math.min(28, w * 0.24);
+
+      ctx.save();
+      ctx.strokeStyle = warna;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+
+      // 4 sudut bingkai modern (tidak menutupi wajah)
+      ctx.beginPath();
+      ctx.moveTo(x, y + len); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.lineTo(x + len, y);
+      ctx.moveTo(x + w - len, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + len);
+      ctx.moveTo(x, y + h - len); ctx.lineTo(x, y + h - r); ctx.quadraticCurveTo(x, y + h, x + r, y + h); ctx.lineTo(x + len, y + h);
+      ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w - r, y + h); ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - r); ctx.lineTo(x + w, y + h - len);
+      ctx.stroke();
+
+      // Label nama rapi di atas bingkai (tidak pernah terbalik cermin)
+      ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+      var tw = ctx.measureText(label).width;
+      var pw = tw + 18;
+      var ph = 26;
+      var px = Math.max(8, Math.min(cw - pw - 8, x + (w - pw) / 2));
+      var py = Math.max(54, y - ph - 8);
+
+      ctx.fillStyle = isRecognized ? 'rgba(4, 120, 87, 0.92)' : 'rgba(180, 83, 9, 0.90)';
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, px + 9, py + ph / 2);
+      ctx.restore();
+    }
+
     async function loopPemindaian() {
       if (!mesinAktif) return;
-      if (isProcessingAI) { requestAnimationFrame(loopPemindaian); return; }
+      if (isProcessingAI || !faceMatcher) {
+        requestAnimationFrame(loopPemindaian);
+        return;
+      }
       isProcessingAI = true;
 
       var video = document.getElementById('videoCam');
       var cv = document.getElementById('cvOverlay');
+      var vp = document.getElementById('viewportKamera');
 
-      if (video.readyState >= 2 && video.videoWidth > 0) {
-        var dims = { width: video.videoWidth, height: video.videoHeight };
-        if (cv.width !== dims.width || cv.height !== dims.height) { cv.width = dims.width; cv.height = dims.height; }
+      if (video.readyState >= 2 && video.videoWidth > 0 && vp.clientWidth > 0) {
+        var cw = vp.clientWidth;
+        var ch = vp.clientHeight;
+        if (cv.width !== cw || cv.height !== ch) {
+          cv.width = cw;
+          cv.height = ch;
+        }
 
         try {
           var deteksi = await faceapi
-            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.40 }))
+            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.42 }))
             .withFaceLandmarks(true)
             .withFaceDescriptor();
+
           var ctx = cv.getContext('2d');
-          ctx.clearRect(0, 0, cv.width, cv.height);
+          ctx.clearRect(0, 0, cw, ch);
 
           if (deteksi) {
-            var resized = faceapi.resizeResults(deteksi, dims);
+            var vw = video.videoWidth;
+            var vh = video.videoHeight;
+            var scale = Math.max(cw / vw, ch / vh);
+            var offsetX = (cw - vw * scale) / 2;
+            var offsetY = (ch - vh * scale) / 2;
+
+            var b = deteksi.detection.box;
+            var bw = b.width * scale;
+            var bh = b.height * scale;
+            var ux = offsetX + b.x * scale;
+            var mx = (facingModeAktif === 'user') ? (cw - (ux + bw)) : ux;
+            var my = offsetY + b.y * scale;
+
             var hasilCocok = faceMatcher.findBestMatch(deteksi.descriptor);
             var now = performance.now();
 
-            if (now - terakhirAbsen > 4000) {
-              if (hasilCocok.label !== 'unknown') {
-                terakhirAbsen = now;
-                var pisah = hasilCocok.label.split('|');
-                document.getElementById('namaJemaatLabel').textContent = pisah[0];
-                document.getElementById('ktjLabel').textContent = pisah[1];
-                var panel = document.getElementById('panelBerhasil');
-                panel.style.display = 'block';
+            if (hasilCocok.label !== 'unknown') {
+              var pisah = hasilCocok.label.split('|');
+              var namaCocok = pisah[0];
+              var ktjCocok = pisah[1] || '-';
+              var idKey = (ktjCocok && ktjCocok !== '-') ? ktjCocok : namaCocok;
 
-                var drawBoxSukses = new faceapi.draw.DrawBox(resized.detection.box, { label: pisah[0], boxColor: '#10B981', lineWidth: 4 });
-                drawBoxSukses.draw(cv);
-                setTimeout(function() { panel.style.display = 'none'; }, 3500);
-              } else {
-                var drawBoxGagal = new faceapi.draw.DrawBox(resized.detection.box, { label: 'Tidak Dikenali', boxColor: '#EF4444', lineWidth: 4 });
-                drawBoxGagal.draw(cv);
+              gambarBingkaiWajah(ctx, cw, ch, { x: mx, y: my, w: bw, h: bh }, namaCocok, true);
+
+              var terakhirOrang = cooldownPerOrang[idKey] || 0;
+              // Orang yang sama jeda 15 detik, orang berbeda bisa langsung lanjut setelah 1.2 detik!
+              if ((now - terakhirOrang > 15000) && (now - terakhirBannerGlobal > 1200)) {
+                cooldownPerOrang[idKey] = now;
+                terakhirBannerGlobal = now;
+                prosesKehadiran(namaCocok, ktjCocok, 'Face ID', '');
               }
+            } else {
+              gambarBingkaiWajah(ctx, cw, ch, { x: mx, y: my, w: bw, h: bh }, 'Belum Terdaftar', false);
             }
           }
         } catch (e) {}
       }
+
       isProcessingAI = false;
       requestAnimationFrame(loopPemindaian);
     }
