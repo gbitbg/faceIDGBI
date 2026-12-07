@@ -2243,7 +2243,7 @@
         renderDaftarHadir();
 
         if (labeledDescriptors.length > 0) {
-          faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.48);
+          faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.50);
           setStatusHud('Kamera Aktif · ' + labeledDescriptors.length + ' Wajah Siap', 'ready');
           if (!mesinAktif) {
             mesinAktif = true;
