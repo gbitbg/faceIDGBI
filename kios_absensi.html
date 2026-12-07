@@ -264,7 +264,14 @@
       pointer-events: none;
       z-index: 4;
       opacity: 0.48;
-      transition: opacity 0.25s ease;
+      transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+    }
+
+    .viewfinder-guide.wide {
+      width: 84%;
+      height: 76%;
+      aspect-ratio: auto;
+      opacity: 0.36;
     }
 
     .vf-corner {
@@ -289,7 +296,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       pointer-events: none;
     }
 
@@ -305,6 +313,16 @@
       font-size: 12.5px;
       font-weight: 700;
       letter-spacing: 0.01em;
+    }
+
+    .status-chip.mode-chip {
+      background: rgba(44, 49, 82, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .status-chip.mode-chip.is-multi {
+      background: rgba(184, 138, 30, 0.88);
+      color: #FFFFFF;
     }
 
     .status-dot {
@@ -427,6 +445,7 @@
     .camera-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -927,6 +946,15 @@
         Masukkan <strong>Kode Rahasia Kios</strong> dari Admin Gereja (Menu 12 di Google Sheets). Kode cukup dimasukkan <strong>1 kali saja</strong> di perangkat ini.
       </p>
       <input type="password" id="inputKiosKey" class="text-input code-input" placeholder="Masukkan Kode Rahasia Kios..." autocomplete="off" onkeydown="if(event.key==='Enter') aktifkanDenganKodeKios()">
+      <div class="field-group" style="margin-bottom:14px;">
+        <label class="field-label" for="pilihModeWajahAwal">Mode Deteksi Kamera (Bisa Diubah Kapan Saja)</label>
+        <select id="pilihModeWajahAwal" class="text-input" style="height:42px; cursor:pointer;" onchange="gantiModeWajah(this.value)">
+          <option value="1">👤 1 Orang (Paling Cepat &amp; Stabil)</option>
+          <option value="2">👥 Maks. 2 Orang (Berpasangan)</option>
+          <option value="3">👥 Maks. 3 Orang (Keluarga)</option>
+          <option value="5">👨‍👩‍👧‍👦 Maks. 5 Orang (Rombongan)</option>
+        </select>
+      </div>
       <button id="btnAktifkanKios" class="btn-submit" onclick="aktifkanDenganKodeKios()">Aktifkan &amp; Sinkronkan Kios</button>
       <div id="pesanKiosKey" class="err-banner"></div>
     </div>
@@ -1003,7 +1031,7 @@
           <video id="videoCam" autoplay muted playsinline class="mirror"></video>
           <canvas id="cvOverlay"></canvas>
 
-          <div class="viewfinder-guide" aria-hidden="true">
+          <div class="viewfinder-guide" id="viewfinderGuide" aria-hidden="true">
             <span class="vf-corner vf-tl"></span>
             <span class="vf-corner vf-tr"></span>
             <span class="vf-corner vf-bl"></span>
@@ -1015,6 +1043,7 @@
               <span id="statusDot" class="status-dot"></span>
               <span id="statusTeks">Menyiapkan sistem Absensi...</span>
             </div>
+            <div class="status-chip mode-chip" id="modeBadgeHud">👤 Mode 1 Orang</div>
           </div>
 
           <div class="welcome-banner tone-success" id="welcomeBanner" aria-live="polite">
@@ -1031,8 +1060,14 @@
         </div>
 
         <div class="camera-footer">
-          <div class="camera-hint" id="cameraHint">Berdiri di depan kamera dengan wajah terlihat jelas — sistem mendeteksi otomatis.</div>
+          <div class="camera-hint" id="cameraHint">Mode 1 orang — berdiri di depan kamera agar terdeteksi cepat &amp; akurat.</div>
           <div class="camera-actions">
+            <select id="pilihModeWajah" class="session-select" style="height:36px;" aria-label="Pilih Jumlah Maksimal Wajah di Kamera" onchange="gantiModeWajah(this.value)">
+              <option value="1">👤 1 Orang (Cepat)</option>
+              <option value="2">👥 Maks. 2 Orang</option>
+              <option value="3">👥 Maks. 3 Orang (Keluarga)</option>
+              <option value="5">👨‍👩‍👧‍👦 Maks. 5 Orang (Rombongan)</option>
+            </select>
             <button id="btnGantiKamera" class="btn-ghost-sm" onclick="gantiArahKamera()">📷 Ganti Kamera</button>
           </div>
         </div>
@@ -1692,9 +1727,118 @@
       if (ev.key === 'Escape') tutupModalManual();
     });
 
+    var maksWajahAktif = 1;
+
+    function perbaruiTampilanModeWajah() {
+      var vf = document.getElementById('viewfinderGuide');
+      var hint = document.getElementById('cameraHint');
+      var badge = document.getElementById('modeBadgeHud');
+      var selUtama = document.getElementById('pilihModeWajah');
+      var selAwal = document.getElementById('pilihModeWajahAwal');
+      var strVal = String(maksWajahAktif);
+
+      if (selUtama && selUtama.value !== strVal) selUtama.value = strVal;
+      if (selAwal && selAwal.value !== strVal) selAwal.value = strVal;
+      if (vf) vf.classList.toggle('wide', maksWajahAktif > 1);
+      if (badge) {
+        badge.classList.toggle('is-multi', maksWajahAktif > 1);
+        badge.textContent = (maksWajahAktif === 1)
+          ? '👤 Mode 1 Orang'
+          : (maksWajahAktif === 5 ? '👨‍👩‍👧‍👦 Maks. 5 Orang' : ('👥 Maks. ' + maksWajahAktif + ' Orang'));
+      }
+      if (hint) {
+        hint.textContent = (maksWajahAktif === 1)
+          ? 'Mode 1 orang — berdiri di depan kamera agar terdeteksi cepat & akurat.'
+          : ('Mode Multi-Wajah aktif (maks. ' + maksWajahAktif + ' orang sekaligus) — keluarga bisa masuk bersamaan.');
+      }
+    }
+
+    function muatModeWajahTersimpan() {
+      var saved = 1;
+      try {
+        var raw = parseInt(localStorage.getItem('GBI_KIOS_MODE_WAJAH') || '1', 10);
+        if (raw === 1 || raw === 2 || raw === 3 || raw === 5) saved = raw;
+      } catch (e) {}
+      maksWajahAktif = saved;
+      perbaruiTampilanModeWajah();
+    }
+
+    function gantiModeWajah(nilaiBaru) {
+      var sel = document.getElementById('pilihModeWajah');
+      var sumber = (nilaiBaru !== undefined && nilaiBaru !== null) ? nilaiBaru : ((sel && sel.value) || '1');
+      var val = parseInt(sumber, 10);
+      if (val !== 1 && val !== 2 && val !== 3 && val !== 5) val = 1;
+      maksWajahAktif = val;
+      try { localStorage.setItem('GBI_KIOS_MODE_WAJAH', String(val)); } catch (e) {}
+      perbaruiTampilanModeWajah();
+    }
+
+    function tampilkanWelcomeBannerRombongan(itemsBaru) {
+      if (!itemsBaru || itemsBaru.length === 0) return;
+      if (itemsBaru.length === 1) {
+        tampilkanWelcomeBanner(itemsBaru[0], false);
+        return;
+      }
+      var banner = document.getElementById('welcomeBanner');
+      banner.className = 'welcome-banner tone-success show';
+      document.getElementById('welcomeIcon').textContent = '✓';
+      document.getElementById('welcomeGreeting').textContent = 'Shalom, ' + itemsBaru.length + ' Jemaat Terverifikasi!';
+      document.getElementById('namaJemaatLabel').textContent = itemsBaru.map(function(x) { return x.nama; }).join(', ');
+      document.getElementById('ktjLabel').textContent = 'Semua kehadiran tercatat otomatis (Face ID Multi-Wajah)';
+      document.getElementById('welcomeTime').textContent = itemsBaru[0].waktu + ' WIB';
+
+      clearTimeout(timerBanner);
+      timerBanner = setTimeout(function() {
+        banner.classList.remove('show');
+      }, 3400);
+    }
+
+    function catatHadirMultiFrame(daftarCocok) {
+      var baruMasuk = [];
+      var ulangPertama = null;
+
+      daftarCocok.forEach(function(orang) {
+        var namaBersih = (orang.nama || '').trim().toUpperCase();
+        var ktjBersih = (orang.ktj || '-').trim().toUpperCase();
+        if (!namaBersih) return;
+        var idKey = (ktjBersih && ktjBersih !== '-') ? ktjBersih : namaBersih;
+        var existing = daftarHadir.find(function(x) { return x.idKey === idKey; });
+
+        if (existing) {
+          if (!ulangPertama) ulangPertama = existing;
+          if (LOG_ABSENSI_URL && existing.syncStatus === 'local') kirimAbsensiKeServer(existing);
+        } else {
+          var itemBaru = {
+            idKey: idKey,
+            nama: namaBersih,
+            ktj: ktjBersih,
+            waktu: formatJamWibSingkat(new Date()),
+            metode: 'Face ID',
+            keterangan: '',
+            syncStatus: LOG_ABSENSI_URL ? 'sending' : 'local'
+          };
+          daftarHadir.unshift(itemBaru);
+          idTerbaruSorot = idKey;
+          baruMasuk.push(itemBaru);
+          if (LOG_ABSENSI_URL) kirimAbsensiKeServer(itemBaru);
+        }
+      });
+
+      if (baruMasuk.length > 0) {
+        simpanDaftarHadirLokal();
+        renderDaftarHadir();
+        bunyikanChime('new');
+        tampilkanWelcomeBannerRombongan(baruMasuk);
+      } else if (ulangPertama) {
+        bunyikanChime('repeat');
+        tampilkanWelcomeBanner(ulangPertama, true);
+      }
+    }
+
     // ===== INISIALISASI KIOS & AI PENGENAL WAJAH =====
     window.onload = async function() {
       pilihSesiDefaultOtomatis();
+      muatModeWajahTersimpan();
       perbaruiJamHeader();
       setInterval(perbaruiJamHeader, 1000);
       muatDaftarHadirLokal();
@@ -1837,7 +1981,21 @@
 
       ctx.fillStyle = isRecognized ? 'rgba(4, 120, 87, 0.92)' : 'rgba(180, 83, 9, 0.90)';
       ctx.beginPath();
-      ctx.roundRect(px, py, pw, ph, 8);
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(px, py, pw, ph, 8);
+      } else {
+        var pr = 8;
+        ctx.moveTo(px + pr, py);
+        ctx.lineTo(px + pw - pr, py);
+        ctx.quadraticCurveTo(px + pw, py, px + pw, py + pr);
+        ctx.lineTo(px + pw, py + ph - pr);
+        ctx.quadraticCurveTo(px + pw, py + ph, px + pw - pr, py + ph);
+        ctx.lineTo(px + pr, py + ph);
+        ctx.quadraticCurveTo(px, py + ph, px, py + ph - pr);
+        ctx.lineTo(px, py + pr);
+        ctx.quadraticCurveTo(px, py, px + pr, py);
+        ctx.closePath();
+      }
       ctx.fill();
 
       ctx.fillStyle = '#FFFFFF';
@@ -1867,48 +2025,84 @@
         }
 
         try {
-          var deteksi = await faceapi
-            .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.42 }))
-            .withFaceLandmarks(true)
-            .withFaceDescriptor();
+          var vw = video.videoWidth;
+          var vh = video.videoHeight;
+          var daftarDeteksi = [];
+
+          if (maksWajahAktif === 1) {
+            var satu = await faceapi
+              .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.42 }))
+              .withFaceLandmarks(true)
+              .withFaceDescriptor();
+            if (satu) daftarDeteksi = [satu];
+          } else {
+            var ukuranInput = (maksWajahAktif >= 3) ? 512 : 416;
+            var semua = await faceapi
+              .detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: ukuranInput, scoreThreshold: 0.44 }))
+              .withFaceLandmarks(true)
+              .withFaceDescriptors();
+            var minLebarWajah = Math.max(48, vw * 0.06);
+            daftarDeteksi = (semua || [])
+              .filter(function(d) { return d && d.detection && d.detection.box.width >= minLebarWajah; })
+              .sort(function(a, b) {
+                return (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height);
+              })
+              .slice(0, maksWajahAktif);
+          }
 
           var ctx = cv.getContext('2d');
           ctx.clearRect(0, 0, cw, ch);
 
-          if (deteksi) {
-            var vw = video.videoWidth;
-            var vh = video.videoHeight;
+          if (daftarDeteksi.length > 0) {
             var scale = Math.max(cw / vw, ch / vh);
             var offsetX = (cw - vw * scale) / 2;
             var offsetY = (ch - vh * scale) / 2;
-
-            var b = deteksi.detection.box;
-            var bw = b.width * scale;
-            var bh = b.height * scale;
-            var ux = offsetX + b.x * scale;
-            var mx = (facingModeAktif === 'user') ? (cw - (ux + bw)) : ux;
-            var my = offsetY + b.y * scale;
-
-            var hasilCocok = faceMatcher.findBestMatch(deteksi.descriptor);
             var now = performance.now();
+            var siapBaru = [];
+            var siapUlang = [];
+            var sudahAdaDiFrame = {};
 
-            if (hasilCocok.label !== 'unknown') {
-              var pisah = hasilCocok.label.split('|');
-              var namaCocok = pisah[0];
-              var ktjCocok = pisah[1] || '-';
-              var idKey = (ktjCocok && ktjCocok !== '-') ? ktjCocok : namaCocok;
+            for (var dIdx = 0; dIdx < daftarDeteksi.length; dIdx++) {
+              var deteksi = daftarDeteksi[dIdx];
+              var b = deteksi.detection.box;
+              var bw = b.width * scale;
+              var bh = b.height * scale;
+              var ux = offsetX + b.x * scale;
+              var mx = (facingModeAktif === 'user') ? (cw - (ux + bw)) : ux;
+              var my = offsetY + b.y * scale;
 
-              gambarBingkaiWajah(ctx, cw, ch, { x: mx, y: my, w: bw, h: bh }, namaCocok, true);
+              var hasilCocok = faceMatcher.findBestMatch(deteksi.descriptor);
+              if (hasilCocok.label !== 'unknown') {
+                var pisah = hasilCocok.label.split('|');
+                var namaCocok = (pisah[0] || '').trim().toUpperCase();
+                var ktjCocok = (pisah[1] || '-').trim().toUpperCase();
+                var idKey = (ktjCocok && ktjCocok !== '-') ? ktjCocok : namaCocok;
 
-              var terakhirOrang = cooldownPerOrang[idKey] || 0;
-              // Orang yang sama jeda 15 detik, orang berbeda bisa langsung lanjut setelah 1.2 detik!
-              if ((now - terakhirOrang > 15000) && (now - terakhirBannerGlobal > 1200)) {
-                cooldownPerOrang[idKey] = now;
-                terakhirBannerGlobal = now;
-                prosesKehadiran(namaCocok, ktjCocok, 'Face ID', '');
+                gambarBingkaiWajah(ctx, cw, ch, { x: mx, y: my, w: bw, h: bh }, namaCocok, true);
+
+                var terakhirOrang = cooldownPerOrang[idKey] || 0;
+                if (!sudahAdaDiFrame[idKey] && (now - terakhirOrang > 15000)) {
+                  sudahAdaDiFrame[idKey] = true;
+                  var sudahTercatat = daftarHadir.some(function(x) { return x.idKey === idKey; });
+                  if (sudahTercatat) {
+                    siapUlang.push({ idKey: idKey, nama: namaCocok, ktj: ktjCocok });
+                  } else {
+                    siapBaru.push({ idKey: idKey, nama: namaCocok, ktj: ktjCocok });
+                  }
+                }
+              } else {
+                gambarBingkaiWajah(ctx, cw, ch, { x: mx, y: my, w: bw, h: bh }, 'Belum Terdaftar', false);
               }
-            } else {
-              gambarBingkaiWajah(ctx, cw, ch, { x: mx, y: my, w: bw, h: bh }, 'Belum Terdaftar', false);
+            }
+
+            if (siapBaru.length > 0) {
+              terakhirBannerGlobal = now;
+              siapBaru.forEach(function(o) { cooldownPerOrang[o.idKey] = now; });
+              catatHadirMultiFrame(siapBaru);
+            } else if (siapUlang.length > 0 && (now - terakhirBannerGlobal > 2500)) {
+              terakhirBannerGlobal = now;
+              siapUlang.forEach(function(o) { cooldownPerOrang[o.idKey] = now; });
+              catatHadirMultiFrame(siapUlang);
             }
           }
         } catch (e) {}
