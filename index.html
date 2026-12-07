@@ -72,12 +72,17 @@
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
-    var BATAS_COCOK_WAJAH = 0.62; // Toleransi ramah untuk perubahan rambut, pencahayaan, dan kacamata
+    var BATAS_DEPAN_MAKS = 0.50;    // Pose lurus ke depan (Step 0) wajib cocok ketat
+    var BATAS_TERBAIK_MAKS = 0.48;  // Jarak terbaik di antara 5 pose wajib <= 0.48
+    var BATAS_MEDIAN_MAKS = 0.52;   // Nilai tengah (median) dari 5 pose wajib <= 0.52
+    var BATAS_POSE_INDIVIDU = 0.53; // Minimal 3 dari 5 pose harus <= 0.53
+    var MIN_POSE_COCOK = 3;
+    var MIN_LEBAR_WAJAH_REF = 42;   // Tolak foto referensi yang wajahnya terlalu kecil/buram
     var MAKS_COBA_COCOK = 3;
 
     var ktjJemaat = '', namaJemaat = 'Jemaat', tokenKembali = '', portalTujuan = APP_SCRIPT_URL;
     var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
-    var dataVektorSementara = [], waktuTahanPosisi = 0, arahTolehPertama = 0;
+    var dataVektorSementara = [], fotoLiveSementara = '', waktuTahanPosisi = 0, arahTolehPertama = 0;
     var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false;
     var descriptorFotoResmi = null, jumlahGagalCocok = 0;
 
@@ -204,10 +209,11 @@
     async function muatModelAiDanFotoResmi() {
       var stEl = document.getElementById('statusAi');
       try {
-        stEl.textContent = '⏳ Mengunduh AI Pengenal Wajah...';
+        stEl.textContent = '⏳ Mengunduh AI Pengenal Wajah Presisi Tinggi...';
         await Promise.all([
+          faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
           faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-          faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
           faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
         ]);
 
@@ -241,18 +247,19 @@
           return;
         }
 
-        stEl.textContent = '⏳ Membaca ciri wajah dari pas foto resmi KTJ...';
+        stEl.textContent = '⏳ Membaca struktur wajah pas foto resmi KTJ...';
         var imgRef = await muatGambarDariDataUri(json.foto);
-        var detRef = await faceapi
-          .detectSingleFace(imgRef, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.30 }))
-          .withFaceLandmarks(true)
-          .withFaceDescriptor();
+        var semuaRef = await faceapi
+          .detectAllFaces(imgRef, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.45 }))
+          .withFaceLandmarks()
+          .withFaceDescriptors();
 
-        if (!detRef) {
-          detRef = await faceapi
-            .detectSingleFace(imgRef, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.20 }))
-            .withFaceLandmarks(true)
-            .withFaceDescriptor();
+        var detRef = null;
+        if (semuaRef && semuaRef.length > 0) {
+          semuaRef.sort(function(a, b) {
+            return (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height);
+          });
+          detRef = semuaRef[0];
         }
 
         if (!detRef || !detRef.descriptor) {
@@ -260,7 +267,18 @@
             '🖼️',
             'Pas Foto Kartu Kurang Jelas',
             '#FACC15',
-            'Wajah pada pas foto resmi KTJ Anda terlalu buram/terpotong untuk dibaca otomatis. Silakan kembali ke Portal Jemaat, klik "Ubah Data / Ganti Foto" dengan foto wajah yang lebih jelas, atau hubungi Admin Gereja.',
+            'Wajah pada pas foto resmi KTJ Anda terlalu buram/terpotong untuk dibaca otomatis. Silakan kembali ke Portal Jemaat, klik "Ubah Data / Ganti Foto" dengan pas foto close-up wajah yang jelas, atau hubungi Admin Gereja.',
+            true
+          );
+          return;
+        }
+
+        if (detRef.detection.box.width < MIN_LEBAR_WAJAH_REF) {
+          tampilkanLayarBlokir(
+            '🖼️',
+            'Wajah di Pas Foto Terlalu Kecil / Jauh',
+            '#FACC15',
+            'Wajah pada pas foto KTJ Anda terlihat terlalu jauh/kecil (misalnya foto seluruh badan beresolusi rendah), sehingga tidak cukup tajam untuk verifikasi keamanan Face ID. Silakan ganti dengan pas foto close-up wajah di Portal Jemaat.',
             true
           );
           return;
@@ -278,6 +296,21 @@
       }
     }
 
+    function ambilFotoLiveDariVideo(video) {
+      try {
+        if (!video || !video.videoWidth || !video.videoHeight) return '';
+        var targetW = Math.min(480, video.videoWidth);
+        var targetH = Math.round((video.videoHeight / video.videoWidth) * targetW);
+        var c = document.createElement('canvas');
+        c.width = targetW;
+        c.height = targetH;
+        c.getContext('2d').drawImage(video, 0, 0, targetW, targetH);
+        return c.toDataURL('image/jpeg', 0.84);
+      } catch (e) {
+        return '';
+      }
+    }
+
     function mulaiPerekaman() {
       if (ctxAudio && ctxAudio.state === 'suspended') ctxAudio.resume();
       document.getElementById('panelAtas').style.display = 'none';
@@ -287,6 +320,7 @@
       modeRegistrasiAktif = true;
       stepFaceId = 0;
       dataVektorSementara = [];
+      fotoLiveSementara = '';
       waktuTahanPosisi = performance.now();
     }
 
@@ -298,6 +332,7 @@
       document.getElementById('btnMulai').style.display = 'block';
       document.getElementById('btnTukar').style.display = 'block';
       dataVektorSementara = [];
+      fotoLiveSementara = '';
       stepFaceId = 0;
       modeRegistrasiAktif = false;
       aiSiap = true;
@@ -322,14 +357,60 @@
       return btoa(encodeURIComponent(out.join('')));
     }
 
-    function hitungJarakTerbaikKeFotoResmi() {
-      if (!descriptorFotoResmi || !dataVektorSementara.length) return 99;
-      var minDist = 99;
-      for (var i = 0; i < dataVektorSementara.length; i++) {
-        var d = faceapi.euclideanDistance(descriptorFotoResmi, dataVektorSementara[i]);
-        if (d < minDist) minDist = d;
+    function evaluasiKecocokanBiometrik() {
+      if (!descriptorFotoResmi || !dataVektorSementara.length) {
+        return { cocok: false, jarakDepan: 99, jarakTerbaik: 99, jarakMedian: 99, jumlahLolos: 0 };
       }
-      return minDist;
+      var daftarJarak = [];
+      for (var i = 0; i < dataVektorSementara.length; i++) {
+        daftarJarak.push(faceapi.euclideanDistance(descriptorFotoResmi, dataVektorSementara[i]));
+      }
+      var jarakDepan = daftarJarak[0];
+      var urut = daftarJarak.slice().sort(function(a, b) { return a - b; });
+      var jarakTerbaik = urut[0];
+      var jarakMedian = urut[Math.floor(urut.length / 2)];
+      var jumlahLolos = daftarJarak.filter(function(d) { return d <= BATAS_POSE_INDIVIDU; }).length;
+      var cocok = (
+        jarakDepan <= BATAS_DEPAN_MAKS &&
+        jarakTerbaik <= BATAS_TERBAIK_MAKS &&
+        jarakMedian <= BATAS_MEDIAN_MAKS &&
+        jumlahLolos >= MIN_POSE_COCOK
+      );
+      return {
+        cocok: cocok,
+        jarakDepan: jarakDepan,
+        jarakTerbaik: jarakTerbaik,
+        jarakMedian: jarakMedian,
+        jumlahLolos: jumlahLolos
+      };
+    }
+
+    function tampilkanGagalCocokWajah(pesanKhusus) {
+      jumlahGagalCocok++;
+      sembunyikanSemuaTombolHasil();
+      document.getElementById('layarHasil').style.display = 'flex';
+      var urlBalikPortal = buatUrlKembaliKePortal();
+      var btnBalik = document.getElementById('btnKembaliGagal');
+      btnBalik.href = urlBalikPortal;
+      btnBalik.style.display = 'inline-block';
+
+      if (jumlahGagalCocok < MAKS_COBA_COCOK) {
+        document.getElementById('ikonHasil').textContent = '⚠️';
+        document.getElementById('judulHasil').textContent = 'Wajah Tidak Cocok (' + jumlahGagalCocok + '/' + MAKS_COBA_COCOK + ')';
+        document.getElementById('judulHasil').style.color = '#FACC15';
+        document.getElementById('pesanHasil').textContent = pesanKhusus ||
+          'Wajah di kamera tidak cocok dengan pas foto resmi pada kartu KTJ Anda. Pastikan wajah milik pemilik sah kartu, pencahayaan terang, atau perbarui pas foto Anda di Portal Jemaat.';
+        document.getElementById('btnPindaiUlang').style.display = 'inline-block';
+        btnBalik.textContent = '✏️ Kembali ke Portal (Ganti Pas Foto)';
+      } else {
+        matikanKamera();
+        document.getElementById('ikonHasil').textContent = '🛑';
+        document.getElementById('judulHasil').textContent = 'Wajah Ditolak Setelah 3x Coba';
+        document.getElementById('judulHasil').style.color = '#F87171';
+        document.getElementById('pesanHasil').textContent = pesanKhusus ||
+          'Wajah di kamera tidak cocok dengan pas foto resmi KTJ. Jika pas foto di kartu Anda sudah terlalu lama/jauh, silakan kembali ke Portal Jemaat untuk memperbarui pas foto, atau hubungi Admin Gereja.';
+        btnBalik.textContent = '⬅️ Kembali ke Portal Jemaat';
+      }
     }
 
     async function prosesSelesaiDanKirim() {
@@ -343,33 +424,11 @@
       document.getElementById('ikonHasil').textContent = '🔍';
       document.getElementById('judulHasil').textContent = 'Mencocokkan dengan Pas Foto KTJ...';
       document.getElementById('judulHasil').style.color = '#FFFFFF';
-      document.getElementById('pesanHasil').textContent = 'Memastikan wajah yang dipindai cocok dengan pemilik sah kartu ini...';
+      document.getElementById('pesanHasil').textContent = 'Memeriksa struktur wajah di 5 sudut pemindaian terhadap pas foto resmi kartu Anda...';
 
-      var jarakTerbaik = hitungJarakTerbaikKeFotoResmi();
-      if (jarakTerbaik > BATAS_COCOK_WAJAH) {
-        jumlahGagalCocok++;
-        var urlBalikPortal = buatUrlKembaliKePortal();
-        var btnBalik = document.getElementById('btnKembaliGagal');
-        btnBalik.href = urlBalikPortal;
-        btnBalik.style.display = 'inline-block';
-
-        if (jumlahGagalCocok < MAKS_COBA_COCOK) {
-          document.getElementById('ikonHasil').textContent = '⚠️';
-          document.getElementById('judulHasil').textContent = 'Wajah Belum Cocok (' + jumlahGagalCocok + '/' + MAKS_COBA_COCOK + ')';
-          document.getElementById('judulHasil').style.color = '#FACC15';
-          document.getElementById('pesanHasil').textContent =
-            'Wajah di kamera belum cocok dengan pas foto resmi pada kartu KTJ Anda. Pastikan pencahayaan cukup terang, hadapkan wajah jelas ke kamera, atau perbarui pas foto Anda di Portal Jemaat.';
-          document.getElementById('btnPindaiUlang').style.display = 'inline-block';
-          btnBalik.textContent = '✏️ Kembali ke Portal (Ganti Pas Foto)';
-        } else {
-          matikanKamera();
-          document.getElementById('ikonHasil').textContent = '🛑';
-          document.getElementById('judulHasil').textContent = 'Wajah Tidak Cocok Setelah 3x Coba';
-          document.getElementById('judulHasil').style.color = '#F87171';
-          document.getElementById('pesanHasil').textContent =
-            'Jika pas foto di kartu Anda sudah sangat lama atau berbeda dengan wajah saat ini, silakan kembali ke Portal Jemaat untuk memperbarui pas foto, atau hubungi Admin Gereja agar dibantu.';
-          btnBalik.textContent = '⬅️ Kembali ke Portal Jemaat';
-        }
+      var hasilBio = evaluasiKecocokanBiometrik();
+      if (!hasilBio.cocok) {
+        tampilkanGagalCocokWajah('');
         return;
       }
 
@@ -380,9 +439,9 @@
       sembunyikanSemuaTombolHasil();
       document.getElementById('layarHasil').style.display = 'flex';
       document.getElementById('ikonHasil').textContent = '⏳';
-      document.getElementById('judulHasil').textContent = 'Wajah Cocok! Menyimpan Data...';
-      document.getElementById('judulHasil').style.color = '#34D399';
-      document.getElementById('pesanHasil').textContent = 'Sedang mengenkripsi dan mengirim data wajah ke server gereja...';
+      document.getElementById('judulHasil').textContent = 'Verifikasi Akhir di Server Gereja...';
+      document.getElementById('judulHasil').style.color = '#38BDF8';
+      document.getElementById('pesanHasil').textContent = 'Melakukan pengecekan ganda keamanan wajah di server & menyimpan data terenkripsi...';
 
       var urlKembali = buatUrlKembaliKePortal();
       var urlPostServer = ambilUrlServerAktif();
@@ -391,7 +450,12 @@
         var vektorString = enkripsiString(JSON.stringify(dataVektorSementara.map(function(d) { return Array.from(d); })));
         var req = await fetch(urlPostServer, {
           method: 'POST',
-          body: JSON.stringify({ ktj: ktjJemaat, token: tokenKembali, vektor: vektorString }),
+          body: JSON.stringify({
+            ktj: ktjJemaat,
+            token: tokenKembali,
+            vektor: vektorString,
+            fotoLive: fotoLiveSementara
+          }),
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
         var res = await req.json();
@@ -407,19 +471,21 @@
 
           var sisaDetik = 2;
           document.getElementById('pesanHasil').textContent =
-            'Wajah terverifikasi & tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
+            'Wajah terverifikasi ganda & tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
 
           var timer = setInterval(function() {
             sisaDetik--;
             if (sisaDetik > 0) {
               document.getElementById('pesanHasil').textContent =
-                'Wajah terverifikasi & tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
+                'Wajah terverifikasi ganda & tersimpan! Mengembalikan ke Portal KTJ otomatis dalam ' + sisaDetik + ' detik...';
             } else {
               clearInterval(timer);
               document.getElementById('pesanHasil').textContent = 'Membuka Portal KTJ Anda...';
               window.location.replace(urlKembali);
             }
           }, 1000);
+        } else if (res && (res.kode === 'WAJAH_BEDA' || res.kode === 'WAJAH_RAGU')) {
+          tampilkanGagalCocokWajah(res.pesan || 'Verifikasi server mendeteksi wajah berbeda dengan pas foto resmi KTJ.');
         } else {
           document.getElementById('ikonHasil').textContent = '❌';
           document.getElementById('judulHasil').textContent = 'Penyimpanan Ditolak Server';
@@ -503,9 +569,8 @@
 
           try {
             var deteksi = await faceapi
-              .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }))
-              .withFaceLandmarks(true)
-              .withFaceDescriptor();
+              .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.50 }))
+              .withFaceLandmarks();
 
             if (deteksi) {
               var box = deteksi.detection.box, lms = deteksi.landmarks.positions;
@@ -529,11 +594,28 @@
               if (lolosSyarat) {
                 warnaHint = '#34D399';
                 if (durasiTahan >= 800) {
-                  dataVektorSementara.push(deteksi.descriptor);
-                  stepFaceId++;
-                  waktuTahanPosisi = performance.now();
-                  bunyiBip(800 + stepFaceId * 100);
-                  if (stepFaceId >= 5) prosesSelesaiDanKirim();
+                  var detPresisi = await faceapi
+                    .detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.45 }))
+                    .withFaceLandmarks()
+                    .withFaceDescriptor();
+                  if (!detPresisi) {
+                    detPresisi = await faceapi
+                      .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 }))
+                      .withFaceLandmarks()
+                      .withFaceDescriptor();
+                  }
+                  if (detPresisi && detPresisi.descriptor) {
+                    if (stepFaceId === 0) {
+                      fotoLiveSementara = ambilFotoLiveDariVideo(video);
+                    }
+                    dataVektorSementara.push(detPresisi.descriptor);
+                    stepFaceId++;
+                    waktuTahanPosisi = performance.now();
+                    bunyiBip(800 + stepFaceId * 100);
+                    if (stepFaceId >= 5) prosesSelesaiDanKirim();
+                  } else {
+                    waktuTahanPosisi = now;
+                  }
                 }
               } else {
                 waktuTahanPosisi = now;
