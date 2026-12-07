@@ -2211,10 +2211,10 @@
         }
 
         if (!modelSudahDimuat) {
-          setStatusHud('Memuat AI Pengenal Wajah...', '');
+          setStatusHud('Memuat AI Pengenal Wajah Presisi Tinggi...', '');
           await Promise.all([
             faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-            faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
             faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
           ]);
           modelSudahDimuat = true;
@@ -2243,7 +2243,7 @@
         renderDaftarHadir();
 
         if (labeledDescriptors.length > 0) {
-          faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.55);
+          faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.48);
           setStatusHud('Kamera Aktif · ' + labeledDescriptors.length + ' Wajah Siap', 'ready');
           if (!mesinAktif) {
             mesinAktif = true;
@@ -2345,7 +2345,7 @@
           if (maksWajahAktif === 1) {
             var satu = await faceapi
               .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.42 }))
-              .withFaceLandmarks(true)
+              .withFaceLandmarks()
               .withFaceDescriptor();
             if (satu) daftarDeteksi = [satu];
           } else {
@@ -2353,7 +2353,7 @@
             var ukuranInput = modeSangatRamai ? 608 : 512;
             var semua = await faceapi
               .detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: ukuranInput, scoreThreshold: 0.44 }))
-              .withFaceLandmarks(true)
+              .withFaceLandmarks()
               .withFaceDescriptors();
             var minLebarWajah = modeSangatRamai ? Math.max(38, vw * 0.042) : Math.max(48, vw * 0.06);
             daftarDeteksi = (semua || [])
