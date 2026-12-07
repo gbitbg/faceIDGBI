@@ -88,13 +88,13 @@
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
-    var BATAS_PREFILTER_DEPAN = 0.58; // Saringan awal pose menghadap depan (Lurus & Senyum); keputusan final dikunci ganda dengan Lapisan 2 Gemini Vision forensik di server
+    var BATAS_PREFILTER_DEPAN = 0.56; // Saringan awal pose menghadap depan (Lurus & Senyum); memblokir orang berbeda (~0.58+) sambil meloloskan pemilik asli (~0.45-0.54) ke Lapisan 2 Gemini Vision
     var MIN_LEBAR_WAJAH_REF = 42;     // Tolak foto referensi yang wajahnya terlalu kecil/buram
     var MAKS_COBA_COCOK = 3;
 
     var ktjJemaat = '', namaJemaat = 'Jemaat', tokenKembali = '', portalTujuan = APP_SCRIPT_URL;
     var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
-    var dataVektorSementara = [], fotoLiveSementara = '', skorLokalTerakhir = 99, waktuTahanPosisi = 0, arahTolehPertama = 0;
+    var dataVektorSementara = [], fotoLiveSementara = '', fotoLiveLurus = '', fotoLiveSenyum = '', skorLokalTerakhir = 99, waktuTahanPosisi = 0, arahTolehPertama = 0;
     var infoFotoRefAktif = { barisSheet: '', namaFileFoto: '', idFotoSingkat: '' };
     var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false;
     var descriptorFotoResmi = null, jumlahGagalCocok = 0;
@@ -401,6 +401,8 @@
       stepFaceId = 0;
       dataVektorSementara = [];
       fotoLiveSementara = '';
+      fotoLiveLurus = '';
+      fotoLiveSenyum = '';
       waktuTahanPosisi = performance.now();
     }
 
@@ -413,6 +415,8 @@
       document.getElementById('btnTukar').style.display = 'block';
       dataVektorSementara = [];
       fotoLiveSementara = '';
+      fotoLiveLurus = '';
+      fotoLiveSenyum = '';
       stepFaceId = 0;
       modeRegistrasiAktif = false;
       aiSiap = true;
@@ -467,12 +471,12 @@
       if (idSingkat) labelFoto.push('…' + idSingkat);
 
       var skorL1 = (typeof r.skorLokal === 'number' && !isNaN(r.skorLokal))
-        ? r.skorLokal.toFixed(2)
-        : (skorLokalTerakhir < 90 ? skorLokalTerakhir.toFixed(2) : '');
+        ? r.skorLokal.toFixed(3)
+        : (skorLokalTerakhir < 90 ? skorLokalTerakhir.toFixed(3) : '');
 
       var baris = [];
       if (labelFoto.length) baris.push({ label: 'Foto KTJ', nilai: labelFoto.join(' · ') });
-      if (skorL1) baris.push({ label: 'Jarak L1 (Lokal)', nilai: skorL1 + ' (batas <= ' + BATAS_PREFILTER_DEPAN.toFixed(2) + ')' });
+      if (skorL1) baris.push({ label: 'Jarak L1 (Lokal)', nilai: skorL1 + ' (batas <= ' + BATAS_PREFILTER_DEPAN.toFixed(3) + ')' });
       if (r.modelAi) baris.push({ label: 'AI Server (L2)', nilai: r.modelAi + (r.skorKeyakinan ? (' · ' + r.skorKeyakinan + '%') : '') });
       if (r.deskripsiGambar1) baris.push({ label: 'Terbaca di Foto KTJ', nilai: r.deskripsiGambar1 });
       if (r.deskripsiGambar2) baris.push({ label: 'Terbaca di Kamera', nilai: r.deskripsiGambar2 });
@@ -524,9 +528,13 @@
 
       var hasilBio = evaluasiKecocokanBiometrik();
       skorLokalTerakhir = Number(hasilBio.jarakDepanTerbaik.toFixed(4));
+      // Kirim foto live menghadap depan dengan ekspresi paling dekat ke pas foto KTJ (Lurus netral vs Senyum)
+      fotoLiveSementara = (hasilBio.jarakSenyum < hasilBio.jarakLurus && fotoLiveSenyum)
+        ? fotoLiveSenyum
+        : (fotoLiveLurus || fotoLiveSenyum || fotoLiveSementara);
       if (!hasilBio.cocok) {
         tampilkanGagalCocokWajah(
-          'Wajah di kamera terlalu berbeda dengan pas foto resmi KTJ (L1 · jarak ' + hasilBio.jarakDepanTerbaik.toFixed(2) + '). Pastikan wajah pemilik sah kartu menghadap kamera dengan cahaya terang, atau perbarui pas foto Anda di Portal Jemaat.',
+          'Wajah di kamera terlalu berbeda dengan pas foto resmi KTJ (L1 · jarak ' + hasilBio.jarakDepanTerbaik.toFixed(3) + ' > ' + BATAS_PREFILTER_DEPAN.toFixed(3) + '). Pastikan wajah pemilik sah kartu menghadap kamera dengan cahaya terang, atau perbarui pas foto Anda di Portal Jemaat.',
           { skorLokal: skorLokalTerakhir }
         );
         return;
@@ -560,13 +568,13 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
         var res = await req.json();
-        if (res && res.status === 'sukses' && res.versiServer !== 'V3_BIOMETRIK') {
+        if (res && res.status === 'sukses' && res.versiServer !== 'V4_BIOMETRIK') {
           matikanKamera();
           document.getElementById('ikonHasil').textContent = '⚠️';
           document.getElementById('judulHasil').textContent = 'Server Apps Script Masih Versi Lama!';
           document.getElementById('judulHasil').style.color = '#FACC15';
           document.getElementById('pesanHasil').textContent =
-            'Server Apps Script belum di-update ke Versi Baru (V3_BIOMETRIK). Admin: buka Apps Script → Deploy → Kelola deployment → klik ikon pensil (JANGAN buat Deployment Baru!) → pilih "Versi baru" → Deploy.';
+            'Server Apps Script belum di-update ke Versi Baru (V4_BIOMETRIK). Admin: buka Apps Script → Deploy → Kelola deployment → klik ikon pensil (JANGAN buat Deployment Baru!) → pilih "Versi baru" → Deploy.';
           var btnBalikStale = document.getElementById('btnKembaliGagal');
           btnBalikStale.href = urlKembali;
           btnBalikStale.textContent = '⬅️ Kembali ke Portal Jemaat';
@@ -734,7 +742,10 @@
                   }
                   if (detPresisi && detPresisi.descriptor) {
                     if (stepFaceId === 0) {
-                      fotoLiveSementara = ambilFotoLiveDariVideo(video, detPresisi.detection && detPresisi.detection.box);
+                      fotoLiveLurus = ambilFotoLiveDariVideo(video, detPresisi.detection && detPresisi.detection.box);
+                      fotoLiveSementara = fotoLiveLurus;
+                    } else if (stepFaceId === 4) {
+                      fotoLiveSenyum = ambilFotoLiveDariVideo(video, detPresisi.detection && detPresisi.detection.box);
                     }
                     dataVektorSementara.push(detPresisi.descriptor);
                     stepFaceId++;
