@@ -18,22 +18,39 @@
     canvas#cvOverlay { z-index: 5; pointer-events: none; }
     .mirror { transform: scaleX(-1); }
 
-    .top-panel { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 10; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(51, 65, 85, 0.6); border-radius: 16px; padding: 14px 16px; text-align: center; }
-    .status-text { color: #FACC15; font-size: 13px; font-weight: 700; margin-top: 8px; line-height: 1.45; }
-    .ref-preview-box { display: none; align-items: center; justify-content: center; gap: 10px; margin: 10px auto 0; padding: 8px 12px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 12px; max-width: 360px; text-align: left; }
-    .ref-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; border: 2px solid #38BDF8; flex-shrink: 0; background: #0F172A; }
-    .ref-meta-wrap { min-width: 0; flex: 1; }
-    .ref-meta-title { font-size: 11px; font-weight: 700; color: #38BDF8; text-transform: uppercase; letter-spacing: 0.4px; }
-    .ref-meta-sub { font-size: 12px; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .top-panel { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 10; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(51, 65, 85, 0.6); border-radius: 16px; padding: 12px 14px; text-align: center; }
+    .status-text { color: #FACC15; font-size: 13px; font-weight: 700; margin-top: 6px; line-height: 1.4; }
+    .ref-preview-box { display: none; align-items: center; gap: 12px; margin: 10px auto 0; padding: 10px 12px; background: rgba(30, 41, 59, 0.94); border: 1.5px solid rgba(56, 189, 248, 0.55); border-radius: 14px; max-width: 460px; width: 100%; text-align: left; }
+    .ref-thumb-wrap { position: relative; flex-shrink: 0; cursor: pointer; border-radius: 10px; overflow: hidden; border: 2px solid #38BDF8; background: #0F172A; width: 92px; height: 114px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); }
+    .ref-thumb { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .ref-zoom-badge { position: absolute; right: 4px; bottom: 4px; background: rgba(15, 23, 42, 0.88); color: #38BDF8; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.55); pointer-events: none; }
+    .ref-meta-wrap { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .ref-meta-title { font-size: 11px; font-weight: 800; color: #38BDF8; text-transform: uppercase; letter-spacing: 0.4px; }
+    .ref-meta-sub { font-size: 12px; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ref-meta-hint { font-size: 11.5px; color: #CBD5E1; line-height: 1.35; }
+    .ref-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .ref-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 10px; border-radius: 8px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: none; border: 1px solid transparent; line-height: 1.2; }
+    .ref-btn-zoom { background: rgba(56, 189, 248, 0.16); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.5); }
+    .ref-btn-ganti { background: rgba(245, 158, 11, 0.18); color: #FDE68A; border-color: rgba(250, 204, 21, 0.55); }
 
-    .bottom-panel { position: absolute; bottom: 40px; left: 20px; right: 20px; z-index: 10; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+    .modal-ref-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(2, 6, 23, 0.90); display: none; justify-content: center; align-items: center; padding: 18px; overflow-y: auto; }
+    .modal-ref-card { background: #0F172A; border: 1.5px solid #38BDF8; border-radius: 18px; width: 100%; max-width: 390px; padding: 18px 16px; text-align: center; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65); }
+    .modal-ref-title { color: #38BDF8; font-size: 15px; font-weight: 800; margin: 0 0 6px; }
+    .modal-ref-info { color: #CBD5E1; font-size: 12px; margin: 0 0 12px; word-break: break-word; }
+    .modal-ref-img { max-width: 100%; max-height: 48vh; width: auto; height: auto; border-radius: 12px; border: 2px solid #38BDF8; background: #020617; object-fit: contain; display: block; margin: 0 auto 12px; }
+    .modal-ref-note { color: #E2E8F0; font-size: 12.5px; line-height: 1.5; margin: 0 0 14px; }
+    .modal-ref-btn-ok { width: 100%; padding: 13px 16px; border-radius: 12px; border: 2px solid #34D399; background: #059669; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .modal-ref-btn-ganti { display: block; width: 100%; margin-top: 10px; padding: 12px 16px; border-radius: 12px; border: 1.5px solid #F59E0B; background: rgba(245, 158, 11, 0.18); color: #FDE68A; font-family: inherit; font-size: 13.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
+
+    .bottom-panel { position: absolute; bottom: 24px; left: 16px; right: 16px; z-index: 10; text-align: center; display: flex; flex-direction: column; gap: 10px; }
     .instruction-text { background: transparent; color: #FDE68A; font-size: 22px; font-weight: 800; padding: 12px; text-shadow: 0 2px 8px rgba(0,0,0,1); }
     .live-hint { color: #FACC15; font-size: 15px; font-weight: 700; background: rgba(0, 0, 0, 0.8); padding: 8px 16px; border-radius: 20px; display: inline-block; margin: 0 auto; }
     
-    #btnMulai { background: #059669; color: white; border: 2px solid #34D399; padding: 16px; font-size: 18px; font-weight: 800; border-radius: 14px; width: 100%; cursor: pointer; display: none; box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4); z-index: 50; }
-    .btn-tukar { position: absolute; top: 184px; right: 16px; background: rgba(30, 41, 59, 0.95); border: 2px solid #3B82F6; color: white; padding: 10px 15px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; z-index: 90; }
+    #btnMulai { background: #059669; color: white; border: 2px solid #34D399; padding: 15px; font-size: 17px; font-weight: 800; border-radius: 14px; width: 100%; cursor: pointer; display: none; box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4); z-index: 50; }
+    .btn-tukar { align-self: flex-end; background: rgba(30, 41, 59, 0.95); border: 2px solid #3B82F6; color: white; padding: 9px 14px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; z-index: 90; }
     
     .result-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0B1120; z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; overflow-y: auto; }
+    .hasil-ref-preview { display: none; width: 112px; height: 136px; object-fit: cover; object-position: top center; border-radius: 12px; border: 2px solid #38BDF8; margin: 4px auto 12px; background: #0F172A; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
     .detail-verif { display: none; margin-top: 12px; padding: 12px 14px; background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; border-radius: 12px; width: 100%; max-width: 390px; text-align: left; font-size: 12px; color: #CBD5E1; line-height: 1.5; }
     .detail-verif-line { margin-bottom: 4px; word-break: break-word; }
     .detail-verif-line:last-child { margin-bottom: 0; }
@@ -41,6 +58,11 @@
     .btn-kembali-sukses { background: #059669; color: #FFFFFF; border: 2px solid #34D399; }
     .btn-coba-ulang { background: #CA9E2B; color: #FFFFFF; }
     .btn-kembali-biasa { background: #1E293B; color: #E2E8F0; border: 1px solid #475569; margin-top: 10px; }
+
+    @media (max-width: 420px) {
+      .ref-thumb-wrap { width: 78px; height: 96px; }
+      .ref-btn { padding: 6px 8px; font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -50,22 +72,29 @@
     <canvas id="cvOverlay"></canvas>
   </div>
 
-  <button class="btn-tukar" id="btnTukar" onclick="tukarKamera()">🔄 TUKAR KAMERA</button>
-
   <div class="top-panel" id="panelAtas">
     <strong style="color: #38BDF8; font-size: 16px;">REGISTRASI FACE ID</strong>
     <div style="color: white; font-size: 14px; margin-top: 4px;" id="lblIdentitas">Memuat data...</div>
     <div class="status-text" id="statusAi">⏳ Mengunduh AI &amp; menyiapkan kamera...</div>
     <div class="ref-preview-box" id="boxRefPreview">
-      <img id="imgRefPreview" class="ref-thumb" alt="Pas foto resmi KTJ">
+      <div class="ref-thumb-wrap" onclick="bukaModalPreviewRef()" title="Klik untuk memperbesar pas foto KTJ">
+        <img id="imgRefPreview" class="ref-thumb" alt="Pas foto resmi KTJ">
+        <span class="ref-zoom-badge">🔍 Zoom</span>
+      </div>
       <div class="ref-meta-wrap">
         <div class="ref-meta-title">Pas Foto KTJ Pembanding</div>
         <div class="ref-meta-sub" id="lblInfoFotoRef">Memuat info foto...</div>
+        <div class="ref-meta-hint">Pastikan ini benar foto wajah Anda sebelum memindai.</div>
+        <div class="ref-actions">
+          <button type="button" id="btnPerbesarRef" class="ref-btn ref-btn-zoom" onclick="bukaModalPreviewRef()">🔍 Perbesar Foto</button>
+          <a id="btnGantiFotoRef" href="#" class="ref-btn ref-btn-ganti" onclick="matikanKamera()">✏️ Foto Salah? Ganti</a>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="bottom-panel" id="panelBawah">
+    <button class="btn-tukar" id="btnTukar" onclick="tukarKamera()">🔄 TUKAR KAMERA</button>
     <button id="btnMulai" onclick="mulaiPerekaman()">🎥 Mulai Pemindaian</button>
     <div id="areaInstruksi" style="display: none; flex-direction: column; gap: 8px;">
       <div class="instruction-text" id="teksInstruksi">Posisikan Wajah</div>
@@ -73,9 +102,21 @@
     </div>
   </div>
 
+  <div class="modal-ref-backdrop" id="modalPreviewRef" onclick="tutupModalPreviewDariBackdrop(event)">
+    <div class="modal-ref-card" id="kartuModalRef">
+      <h3 class="modal-ref-title">🖼️ Periksa Pas Foto KTJ Anda</h3>
+      <p class="modal-ref-info" id="lblModalRefInfo">Pas foto resmi database KTJ</p>
+      <img id="imgModalRefPreview" class="modal-ref-img" alt="Pratinjau penuh pas foto KTJ">
+      <p class="modal-ref-note">Apakah ini benar foto wajah Anda yang jelas? Jika foto salah orang, buram, atau terpotong, silakan ganti foto terlebih dahulu di Portal Jemaat.</p>
+      <button type="button" id="btnTutupModalRef" class="modal-ref-btn-ok" onclick="tutupModalPreviewRef()">✅ Benar, Ini Foto Saya (Lanjut Pindai)</button>
+      <a id="btnGantiFotoModal" href="#" class="modal-ref-btn-ganti" onclick="matikanKamera()">✏️ Foto Salah / Bukan Saya — Ganti di Portal</a>
+    </div>
+  </div>
+
   <div class="result-screen" id="layarHasil">
     <div style="font-size: 60px; margin-bottom: 14px;" id="ikonHasil">⏳</div>
     <h2 style="color: white; margin: 0 0 10px; font-size: 21px;" id="judulHasil">Memverifikasi Wajah...</h2>
+    <img id="imgHasilRefPreview" class="hasil-ref-preview" alt="Pas foto KTJ terdaftar" onclick="bukaModalPreviewRef()" title="Klik untuk memperbesar foto">
     <p style="color: #CBD5E1; font-size: 14px; max-width: 370px; line-height: 1.55; margin: 0 0 6px;" id="pesanHasil">Sedang mencocokkan wajah dengan pas foto resmi kartu Anda...</p>
     <div id="detailVerif" class="detail-verif"></div>
     <a id="btnKembaliOtomatis" href="#" class="btn-aksi-hasil btn-kembali-sukses">🪪 Buka Kartu KTJ Sekarang</a>
@@ -95,7 +136,7 @@
 
     var ktjJemaat = '', namaJemaat = 'Jemaat', tokenKembali = '', portalTujuan = APP_SCRIPT_URL;
     var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
-    var dataVektorSementara = [], fotoLiveSementara = '', fotoLiveLurus = '', fotoLiveSenyum = '', fotoResmiCropSementara = '';
+    var dataVektorSementara = [], fotoLiveSementara = '', fotoLiveLurus = '', fotoLiveSenyum = '', fotoResmiCropSementara = '', fotoResmiAsliDataUri = '';
     var skorLokalTerakhir = 99, skorRataRataTerakhir = 99, jarakLurusTerakhir = 99, jarakSenyumTerakhir = 99, waktuTahanPosisi = 0, arahTolehPertama = 0;
     var infoFotoRefAktif = { barisSheet: '', namaFileFoto: '', idFotoSingkat: '' };
     var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false;
@@ -106,12 +147,50 @@
       return APP_SCRIPT_URL;
     }
 
-    function buatUrlKembaliKePortal() {
+    function buatUrlKembaliKePortal(bukaFormEdit) {
       var sep = (APP_SCRIPT_URL.indexOf('?') === -1) ? '?' : '&';
-      if (tokenKembali) {
-        return APP_SCRIPT_URL + sep + 'autologin=' + encodeURIComponent(tokenKembali);
+      var url = tokenKembali
+        ? (APP_SCRIPT_URL + sep + 'autologin=' + encodeURIComponent(tokenKembali))
+        : (APP_SCRIPT_URL + sep + 'face_done=1');
+      if (bukaFormEdit) {
+        url += '&buka_edit=1';
       }
-      return APP_SCRIPT_URL + sep + 'face_done=1';
+      return url;
+    }
+
+    function bukaModalPreviewRef() {
+      if (!fotoResmiAsliDataUri && !fotoResmiCropSementara) return;
+      var modalEl = document.getElementById('modalPreviewRef');
+      var imgModalEl = document.getElementById('imgModalRefPreview');
+      var lblModalEl = document.getElementById('lblModalRefInfo');
+      var btnGantiModal = document.getElementById('btnGantiFotoModal');
+      if (imgModalEl) {
+        imgModalEl.src = fotoResmiAsliDataUri || fotoResmiCropSementara;
+      }
+      if (lblModalEl) {
+        var meta = [namaJemaat + (ktjJemaat ? (' (' + ktjJemaat + ')') : '')];
+        if (infoFotoRefAktif.namaFileFoto) meta.push(infoFotoRefAktif.namaFileFoto);
+        lblModalEl.textContent = meta.join(' · ');
+      }
+      if (btnGantiModal) {
+        btnGantiModal.href = buatUrlKembaliKePortal(true);
+      }
+      if (modalEl) {
+        modalEl.style.display = 'flex';
+      }
+    }
+
+    function tutupModalPreviewRef() {
+      var modalEl = document.getElementById('modalPreviewRef');
+      if (modalEl) {
+        modalEl.style.display = 'none';
+      }
+    }
+
+    function tutupModalPreviewDariBackdrop(ev) {
+      if (ev && ev.target && ev.target.id === 'modalPreviewRef') {
+        tutupModalPreviewRef();
+      }
     }
 
     function matikanKamera() {
@@ -128,10 +207,26 @@
       document.getElementById('btnPindaiUlang').style.display = 'none';
       document.getElementById('btnKirimUlang').style.display = 'none';
       document.getElementById('btnKembaliGagal').style.display = 'none';
+      var imgHasilRef = document.getElementById('imgHasilRefPreview');
+      if (imgHasilRef) {
+        imgHasilRef.style.display = 'none';
+      }
       var detEl = document.getElementById('detailVerif');
       if (detEl) {
         detEl.textContent = '';
         detEl.style.display = 'none';
+      }
+    }
+
+    function tampilkanPreviewFotoDiHasil() {
+      var imgHasilRef = document.getElementById('imgHasilRefPreview');
+      if (!imgHasilRef) return;
+      var srcPreview = fotoResmiAsliDataUri || fotoResmiCropSementara;
+      if (srcPreview) {
+        imgHasilRef.src = srcPreview;
+        imgHasilRef.style.display = 'block';
+      } else {
+        imgHasilRef.style.display = 'none';
       }
     }
 
@@ -157,7 +252,8 @@
       detEl.style.display = 'block';
     }
 
-    function tampilkanLayarBlokir(ikon, judul, warnaJudul, pesan, pakaiTokenKembali) {
+    function tampilkanLayarBlokir(ikon, judul, warnaJudul, pesan, pakaiTokenKembali, arahkanGantiFoto) {
+      tutupModalPreviewRef();
       matikanKamera();
       modeRegistrasiAktif = false;
       aiSiap = false;
@@ -169,9 +265,12 @@
       document.getElementById('judulHasil').textContent = judul;
       document.getElementById('judulHasil').style.color = warnaJudul;
       document.getElementById('pesanHasil').textContent = pesan;
+      if (arahkanGantiFoto) {
+        tampilkanPreviewFotoDiHasil();
+      }
       var btnBalik = document.getElementById('btnKembaliGagal');
-      btnBalik.href = pakaiTokenKembali ? buatUrlKembaliKePortal() : APP_SCRIPT_URL;
-      btnBalik.textContent = '⬅️ Kembali ke Portal Jemaat';
+      btnBalik.href = pakaiTokenKembali ? buatUrlKembaliKePortal(Boolean(arahkanGantiFoto)) : APP_SCRIPT_URL;
+      btnBalik.textContent = arahkanGantiFoto ? '✏️ Kembali ke Portal (Ganti Pas Foto)' : '⬅️ Kembali ke Portal Jemaat';
       btnBalik.style.display = 'inline-block';
       document.getElementById('layarHasil').style.display = 'flex';
     }
@@ -284,12 +383,14 @@
             'Pas Foto Resmi Belum Tersedia',
             '#FACC15',
             'Pas foto di kartu KTJ Anda belum tersedia untuk dicocokkan. Silakan kembali ke Portal Jemaat, klik "Ubah Data / Ganti Foto" untuk mengunggah pas foto yang jelas, atau hubungi Admin Gereja.',
+            true,
             true
           );
           return;
         }
 
-        // Tampilkan thumbnail pas foto KTJ pembanding + info baris & file agar langsung transparan
+        // Simpan foto asli KTJ untuk pratinjau penuh + tampilkan kartu preview besar & tombol Ganti Foto
+        fotoResmiAsliDataUri = json.foto;
         infoFotoRefAktif = {
           barisSheet: json.barisSheet || '',
           namaFileFoto: json.namaFileFoto || '',
@@ -298,6 +399,10 @@
         var imgPrevEl = document.getElementById('imgRefPreview');
         var lblPrevEl = document.getElementById('lblInfoFotoRef');
         var boxPrevEl = document.getElementById('boxRefPreview');
+        var btnGantiRef = document.getElementById('btnGantiFotoRef');
+        var btnGantiModal = document.getElementById('btnGantiFotoModal');
+        if (btnGantiRef) btnGantiRef.href = buatUrlKembaliKePortal(true);
+        if (btnGantiModal) btnGantiModal.href = buatUrlKembaliKePortal(true);
         if (imgPrevEl && lblPrevEl && boxPrevEl) {
           imgPrevEl.src = json.foto;
           var potonganInfo = [];
@@ -329,6 +434,7 @@
             'Pas Foto Kartu Kurang Jelas',
             '#FACC15',
             'Wajah pada pas foto resmi KTJ Anda terlalu buram/terpotong untuk dibaca otomatis. Silakan kembali ke Portal Jemaat, klik "Ubah Data / Ganti Foto" dengan pas foto close-up wajah yang jelas, atau hubungi Admin Gereja.',
+            true,
             true
           );
           return;
@@ -340,6 +446,7 @@
             'Wajah di Pas Foto Terlalu Kecil / Jauh',
             '#FACC15',
             'Wajah pada pas foto KTJ Anda terlihat terlalu jauh/kecil (misalnya foto seluruh badan beresolusi rendah), sehingga tidak cukup tajam untuk verifikasi keamanan Face ID. Silakan ganti dengan pas foto close-up wajah di Portal Jemaat.',
+            true,
             true
           );
           return;
@@ -352,7 +459,7 @@
           imgPrevEl.src = fotoResmiCropSementara;
         }
         aiSiap = true;
-        stEl.textContent = '✅ Kamera & Pas Foto Resmi Siap! Silakan mulai.';
+        stEl.textContent = '✅ Kamera & Pas Foto Resmi Siap! Cek foto di bawah lalu mulai.';
         stEl.style.color = '#34D399';
         document.getElementById('btnMulai').style.display = 'block';
         requestAnimationFrame(loopUtamaMobile);
@@ -400,6 +507,7 @@
     }
 
     function mulaiPerekaman() {
+      tutupModalPreviewRef();
       if (ctxAudio && ctxAudio.state === 'suspended') ctxAudio.resume();
       document.getElementById('panelAtas').style.display = 'none';
       document.getElementById('btnMulai').style.display = 'none';
@@ -508,7 +616,8 @@
       jumlahGagalCocok++;
       sembunyikanSemuaTombolHasil();
       document.getElementById('layarHasil').style.display = 'flex';
-      var urlBalikPortal = buatUrlKembaliKePortal();
+      tampilkanPreviewFotoDiHasil();
+      var urlBalikPortal = buatUrlKembaliKePortal(true);
       var btnBalik = document.getElementById('btnKembaliGagal');
       btnBalik.href = urlBalikPortal;
       btnBalik.style.display = 'inline-block';
@@ -528,7 +637,7 @@
         document.getElementById('judulHasil').style.color = '#F87171';
         document.getElementById('pesanHasil').textContent = pesanKhusus ||
           'Wajah di kamera tidak cocok dengan pas foto resmi KTJ. Jika pas foto di kartu Anda sudah terlalu lama/jauh, silakan kembali ke Portal Jemaat untuk memperbarui pas foto, atau hubungi Admin Gereja.';
-        btnBalik.textContent = '⬅️ Kembali ke Portal Jemaat';
+        btnBalik.textContent = '✏️ Kembali ke Portal (Ganti Pas Foto)';
       }
       tampilkanDetailVerif(susunBarisDiagnostik(resObj));
     }
