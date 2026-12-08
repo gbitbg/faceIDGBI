@@ -88,14 +88,14 @@
     var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
     var KUNCI_RAHASIA = 'GBI_FACE_ID_KEY_2026';
     var APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyhY0JwyDie3LPBkvzSxOs4WVSoknrzjIEnkj94IrdcUQd6KHGIQbymcDBPriOfQc8Z/exec';
-    var BATAS_PREFILTER_DEPAN = 0.555; // Batas jarak terbaik (Lurus atau Senyum) terhadap pas foto KTJ
-    var BATAS_RATA_RATA_DEPAN = 0.565; // Batas rata-rata pose Lurus + Senyum (mencegah orang lain lolos hanya dari 1 frame senyum kebetulan)
+    var BATAS_PREFILTER_DEPAN = 0.550; // Batas jarak terbaik (Lurus atau Senyum) terhadap pas foto KTJ
+    var BATAS_RATA_RATA_DEPAN = 0.555; // Batas rata-rata pose Lurus + Senyum (mencegah orang lain lolos hanya dari 1 frame senyum kebetulan)
     var MIN_LEBAR_WAJAH_REF = 42;      // Tolak foto referensi yang wajahnya terlalu kecil/buram
     var MAKS_COBA_COCOK = 3;
 
     var ktjJemaat = '', namaJemaat = 'Jemaat', tokenKembali = '', portalTujuan = APP_SCRIPT_URL;
     var aiSiap = false, modeRegistrasiAktif = false, stepFaceId = 0;
-    var dataVektorSementara = [], fotoLiveSementara = '', fotoLiveLurus = '', fotoLiveSenyum = '';
+    var dataVektorSementara = [], fotoLiveSementara = '', fotoLiveLurus = '', fotoLiveSenyum = '', fotoResmiCropSementara = '';
     var skorLokalTerakhir = 99, skorRataRataTerakhir = 99, jarakLurusTerakhir = 99, jarakSenyumTerakhir = 99, waktuTahanPosisi = 0, arahTolehPertama = 0;
     var infoFotoRefAktif = { barisSheet: '', namaFileFoto: '', idFotoSingkat: '' };
     var ctxAudio = null, arahKamera = 'user', streamKamera = null, isProcessingAI = false;
@@ -346,6 +346,11 @@
         }
 
         descriptorFotoResmi = detRef.descriptor;
+        // Buat potongan zoom close-up 512x512 dari wajah pada pas foto KTJ (akan diverifikasi anti-manipulasi terhadap foto asli server)
+        fotoResmiCropSementara = ambilFotoLiveDariVideo(imgRef, detRef.detection && detRef.detection.box);
+        if (fotoResmiCropSementara && imgPrevEl) {
+          imgPrevEl.src = fotoResmiCropSementara;
+        }
         aiSiap = true;
         stEl.textContent = '✅ Kamera & Pas Foto Resmi Siap! Silakan mulai.';
         stEl.style.color = '#34D399';
@@ -357,15 +362,16 @@
       }
     }
 
-    function ambilFotoLiveDariVideo(video, detBox) {
+    function ambilFotoLiveDariVideo(sumber, detBox) {
       try {
-        if (!video || !video.videoWidth || !video.videoHeight) return '';
-        var vw = video.videoWidth;
-        var vh = video.videoHeight;
+        if (!sumber) return '';
+        var vw = sumber.videoWidth || sumber.naturalWidth || sumber.width || 0;
+        var vh = sumber.videoHeight || sumber.naturalHeight || sumber.height || 0;
+        if (!vw || !vh) return '';
         var c = document.createElement('canvas');
         var ctx = c.getContext('2d');
 
-        // Jika kotak wajah tersedia, potong (crop) potret close-up tajam 640x640 agar AI server melihat detail mata/alis/hidung/bibir sejernih pas foto
+        // Jika kotak wajah tersedia, potong (crop) potret close-up tajam 512x512 agar AI server melihat detail mata/alis/hidung/bibir sejernih pas foto
         if (detBox && detBox.width > 20 && detBox.height > 20) {
           var cx = detBox.x + (detBox.width / 2);
           var cy = detBox.y + (detBox.height / 2) - (detBox.height * 0.08);
@@ -378,7 +384,7 @@
           var outSize = Math.min(512, Math.max(sw, 360));
           c.width = outSize;
           c.height = outSize;
-          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outSize, outSize);
+          ctx.drawImage(sumber, sx, sy, sw, sh, 0, 0, outSize, outSize);
           return c.toDataURL('image/jpeg', 0.88);
         }
 
@@ -386,7 +392,7 @@
         var targetH = Math.round((vh / vw) * targetW);
         c.width = targetW;
         c.height = targetH;
-        ctx.drawImage(video, 0, 0, targetW, targetH);
+        ctx.drawImage(sumber, 0, 0, targetW, targetH);
         return c.toDataURL('image/jpeg', 0.88);
       } catch (e) {
         return '';
@@ -579,19 +585,20 @@
             vektor: vektorString,
             fotoLive: fotoLiveSementara,
             fotoLiveSenyum: fotoLiveSenyum || '',
+            fotoResmiCrop: fotoResmiCropSementara || '',
             skorLokal: skorLokalTerakhir,
             skorRataRata: skorRataRataTerakhir
           }),
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
         var res = await req.json();
-        if (res && res.status === 'sukses' && res.versiServer !== 'V5_BIOMETRIK') {
+        if (res && res.status === 'sukses' && res.versiServer !== 'V6_BIOMETRIK') {
           matikanKamera();
           document.getElementById('ikonHasil').textContent = '⚠️';
           document.getElementById('judulHasil').textContent = 'Server Apps Script Masih Versi Lama!';
           document.getElementById('judulHasil').style.color = '#FACC15';
           document.getElementById('pesanHasil').textContent =
-            'Server Apps Script belum di-update ke Versi Baru (V5_BIOMETRIK). Admin: buka Apps Script → Deploy → Kelola deployment → klik ikon pensil (JANGAN buat Deployment Baru!) → pilih "Versi baru" → Deploy.';
+            'Server Apps Script belum di-update ke Versi Baru (V6_BIOMETRIK). Admin: buka Apps Script → Deploy → Kelola deployment → klik ikon pensil (JANGAN buat Deployment Baru!) → pilih "Versi baru" → Deploy.';
           var btnBalikStale = document.getElementById('btnKembaliGagal');
           btnBalikStale.href = urlKembali;
           btnBalikStale.textContent = '⬅️ Kembali ke Portal Jemaat';
