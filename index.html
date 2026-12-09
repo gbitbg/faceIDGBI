@@ -367,10 +367,11 @@
         var json = await resp.json();
 
         if (!json || json.status !== 'sukses') {
+          var terkunciKeamanan = Boolean(json && json.kode === 'TERKUNCI_KEAMANAN');
           tampilkanLayarBlokir(
-            '⏳',
-            'Sesi Pendaftaran Tidak Sah / Habis',
-            '#FACC15',
+            terkunciKeamanan ? '🔒' : '⏳',
+            terkunciKeamanan ? 'Pendaftaran Dikunci Sementara (Keamanan)' : 'Sesi Pendaftaran Tidak Sah / Habis',
+            terkunciKeamanan ? '#F87171' : '#FACC15',
             (json && json.pesan) ? json.pesan : 'Sesi pendaftaran Face ID sudah kedaluwarsa. Silakan kembali ke Portal Jemaat dan tekan tombol Daftar Face ID kembali.',
             false
           );
@@ -743,6 +744,18 @@
               window.location.replace(urlKembali);
             }
           }, 1000);
+        } else if (res && res.kode === 'TERKUNCI_KEAMANAN') {
+          matikanKamera();
+          sembunyikanSemuaTombolHasil();
+          document.getElementById('ikonHasil').textContent = '🔒';
+          document.getElementById('judulHasil').textContent = 'Pendaftaran Dikunci Sementara (Keamanan)';
+          document.getElementById('judulHasil').style.color = '#F87171';
+          document.getElementById('pesanHasil').textContent = res.pesan || 'Pendaftaran Face ID dikunci sementara karena percobaan wajah berbeda berulang. Hubungi Admin Gereja.';
+          tampilkanDetailVerif(susunBarisDiagnostik(res));
+          var btnBalikKunci = document.getElementById('btnKembaliGagal');
+          btnBalikKunci.href = portalTujuan;
+          btnBalikKunci.textContent = '⬅️ Kembali ke Portal Jemaat';
+          btnBalikKunci.style.display = 'inline-block';
         } else if (res && (res.kode === 'WAJAH_BEDA' || res.kode === 'WAJAH_RAGU')) {
           tampilkanGagalCocokWajah(res.pesan || 'Verifikasi server mendeteksi wajah berbeda dengan pas foto resmi KTJ.', res);
         } else if (res && res.kode === 'AI_SIBUK') {
